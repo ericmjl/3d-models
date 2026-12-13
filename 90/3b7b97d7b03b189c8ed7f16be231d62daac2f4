@@ -1,0 +1,23 @@
+gridfinity/chemistrie-guide.scad
+  s_9d0990f6c71d92::t_ea315a7ea2bf4c 1-12
+index.html
+  s_9d0990f6c71d92::t_86e508d8759151 4
+gridfinity/chemistrie.html
+  s_9d0990f6c71d92::t_86e508d8759151 1-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "903b7b97d7b03b189c8ed7f16be231d62daac2f4",
+  "prompts": {},
+  "sessions": {
+    "s_9d0990f6c71d92": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2717a-e39d-74e0-a8f1-af251899dfef",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
