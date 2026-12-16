@@ -1,0 +1,32 @@
+vial-rack/README.md
+  s_fc2534a0495e56::t_b7cca95e07ec6b 22-24
+  s_fc2534a0495e56::t_e8feaa6fcb5ccf 20-21
+  s_fc2534a0495e56::t_dac3666b060abe 1-2,4-13,15-19,25-37,42-52
+  s_fc2534a0495e56::t_fdd075b1e7c4eb 14,38-41
+  s_fc2534a0495e56::t_b65da21539dafa 3
+vial-rack/rack.scad
+  s_fc2534a0495e56::t_6b1bbf981846b1 50-51
+  s_fc2534a0495e56::t_fdd075b1e7c4eb 69-77
+  s_fc2534a0495e56::t_e8feaa6fcb5ccf 21
+  s_fc2534a0495e56::t_9f3dc0cfe6660e 1-20,22-49,52-68,78-83
+index.html
+  s_fc2534a0495e56::t_27be12e44ceda6 4
+vial-rack/index.html
+  s_fc2534a0495e56::t_27be12e44ceda6 1-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "48e0fafee2cb1fb240d1e8e0637f75b9c78475a8",
+  "prompts": {},
+  "sessions": {
+    "s_fc2534a0495e56": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27e99-8eb3-70d3-9562-7505e2765429",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
