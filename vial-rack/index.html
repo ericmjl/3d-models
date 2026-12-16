@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24-vial rack and fit gauge · 3D Models</title>
+<meta name="description" content="Explore a 4 × 6 rack for 12 × 32 mm vials. Download the rack, a three-hole fit gauge and editable OpenSCAD source.">
+<meta property="og:image" content="https://ericmjl.github.io/3d-models/vial-rack/out/preview.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ee;color:#193c3b;font:15px/1.45 system-ui,sans-serif;text-align:center}
+main{min-height:100svh;display:flex;flex-direction:column;max-width:1100px;margin:auto}
+header,footer{padding:clamp(16px,3vh,32px) 16px}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.035em;margin:6px 0}
+p{margin:6px auto;color:#466160;text-wrap:balance}
+a{color:#136b68;text-underline-offset:4px}
+#stage{position:relative;flex:1;min-height:clamp(230px,36vw,400px)}
+canvas,img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+img{mix-blend-mode:multiply}
+canvas{touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button,nav a{font:inherit;color:inherit;background:transparent;border:1px solid #95aaa6;padding:9px 16px;border-radius:30px;cursor:pointer;text-decoration:none}
+button[aria-pressed=true],nav a{background:#165c59;border-color:#165c59;color:white}
+button:hover,nav a:hover{border-color:#193c3b;box-shadow:0 0 0 1px #193c3b}
+[hidden]{display:none}
+#hint,small{font-size:13px;color:#506968}
+#hint{margin:0 12px 12px}
+#dimensions{margin-top:12px;font-variant-numeric:tabular-nums}
+footer nav{margin:12px 0}
+@media(max-width:480px){button,nav a{font-size:14px;padding:9px 11px}header,footer{padding-inline:8px}}
+</style>
+<main>
+<header>
+<a href="../">All models</a>
+<h1>24-vial rack</h1>
+<p>Four rows of six on a 96-well plate footprint. Half of each 12 × 32 mm vial sits above the rim.</p>
+</header>
+<div id="stage"><img src="out/preview.png" alt="Teal rack with rows A to D, columns 1 to 6 and four amber example vials"></div>
+<div id="views" hidden>
+<p id="hint">Drag to rotate · Scroll or pinch to zoom</p>
+<nav aria-label="3D view">
+<button aria-pressed="true">With vials</button>
+<button aria-pressed="false">Empty rack</button>
+<button aria-pressed="false">Fit gauge</button>
+</nav>
+</div>
+<p id="dimensions" aria-live="polite">127.76 × 85.48 × 18.4 mm · 12.6 mm holes · 16 mm deep</p>
+<footer>
+<p>Print the gauge first. Check that an empty vial slides in and out of the 12.6 mm hole easily.</p>
+<nav aria-label="Downloads">
+<a download href="out/gauge.stl">Fit gauge STL</a>
+<a download href="out/rack.stl">Rack STL</a>
+<a download href="rack.scad">OpenSCAD source</a>
+</nav>
+<small>Prototype for checking fit. Centrifuge compatibility and counterbalancing have not been tested.</small>
+</footer>
+</main>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {STLLoader} from 'three/addons/loaders/STLLoader.js'
+
+const stage = document.querySelector('#stage')
+const dimensions = document.querySelector('#dimensions')
+const rackSize = dimensions.textContent
+const buttons = document.querySelectorAll('#views button')
+
+async function setup() {
+  const renderer = new T.WebGLRenderer({alpha:true, antialias:true})
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera(32, 1, 1, 3000)
+  const controls = new OrbitControls(camera, renderer.domElement)
+  controls.enablePan = false
+  const key = new T.DirectionalLight(0xfff7ed, 2.2)
+  key.position.set(-3, 5, 2)
+  scene.add(key, new T.HemisphereLight(0xffffff, 0xb3c6cf, 1.6))
+
+  const loader = new STLLoader()
+  const teal = new T.MeshStandardMaterial({color:0x269a95, roughness:0.65})
+  const [rack, gauge] = await Promise.all(['rack','gauge'].map(async name => {
+    const geometry = await loader.loadAsync('out/' + name + '.stl')
+    return new T.Mesh(geometry.rotateX(-Math.PI/2), teal)
+  }))
+  const vials = new T.Group()
+  // Illustrative profile only. The downloadable meshes contain no vials.
+  const profile = [[0,0],[6,0],[6,23.5],[5.4,24],[3.9,24],[3.9,28.4],
+    [4.7,28.7],[4.7,29.4],[3.9,29.6],[3.9,30.1],[4.7,30.4],
+    [4.7,31],[3.9,31.2],[3.9,32],[2.9,32],[2.9,24],[0,1]]
+  const glass = new T.LatheGeometry(profile.map(([r,y]) => new T.Vector2(r,y)), 64)
+  const amber = new T.MeshStandardMaterial({color:0xc37541, roughness:0.3})
+  for (const [x,z] of [[-45,-27],[-27,-27],[-9,-27],[-45,-9]]) {
+    const vial = new T.Mesh(glass, amber)
+    vial.position.set(x, 2.4, z)
+    vials.add(vial)
+  }
+  scene.add(rack, gauge, vials)
+  const draw = () => renderer.render(scene, camera)
+  controls.addEventListener('change', draw)
+  function frame() {
+    const w = stage.clientWidth, h = stage.clientHeight
+    renderer.setSize(w, h, false)
+    camera.aspect = w/h
+    camera.updateProjectionMatrix()
+    const radius = gauge.visible ? 34 : 80
+    const distance = radius / Math.sin(Math.atan(Math.tan(16*Math.PI/180)*Math.min(1,w/h)))
+    controls.target.set(0, vials.visible ? 14 : 9.2, 0)
+    camera.position.set(0.27,1.25,1).setLength(distance).add(controls.target)
+    controls.minDistance = radius*0.85
+    controls.maxDistance = distance*3
+    controls.update()
+    draw()
+  }
+  function show(index) {
+    rack.visible = index !== 2
+    gauge.visible = index === 2
+    vials.visible = index === 0
+    dimensions.textContent = gauge.visible ? '56 × 27 × 18.4 mm · 12.4, 12.6 and 12.8 mm holes' : rackSize
+    buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)))
+    frame()
+  }
+  buttons.forEach((button,i) => button.addEventListener('click', () => show(i)))
+  document.querySelector('#views').hidden = false
+  show(0)
+  renderer.domElement.setAttribute('aria-label','Interactive 3D model of the selected view')
+  stage.replaceChildren(renderer.domElement)
+  new ResizeObserver(frame).observe(stage)
+}
+setup().catch(error => console.warn('Using the static rack preview.', error))
+</script>
+</html>
