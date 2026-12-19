@@ -1,0 +1,19 @@
+battery-rack/README.md
+  s_17c9a47f84f1f0::t_bc381c010a737a 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7c8058d97d482697b4e3035ed984f02eb8018437",
+  "prompts": {},
+  "sessions": {
+    "s_17c9a47f84f1f0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28e7c-a887-7303-aaaa-1f620ce69e05",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
