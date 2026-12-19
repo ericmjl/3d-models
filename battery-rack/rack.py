@@ -30,10 +30,6 @@ def foot():
 def notch(part):
     return part - block(46,64,30,0,-89,-1,16)
 
-def diamond(x,y,z,half,rear=False):
-    hole = M.cube((24,half*2**.5,half*2**.5),True).rotate((45,0,0))
-    return hole.rotate((0,0,90 if rear else 0)).translate((x,y,z))
-
 def rack():
     pad = foot()
     base = block(125.5,167.5,floor-4.75,0,0,4.75,3.75)
@@ -46,14 +42,12 @@ def rack():
         w = 62.75-lower_width/2
         x = sign*(62.75-w/2)
         wall = block(w,143,gap,x,9,floor,2)
-        for y in (-25,42):
-            wall -= diamond(x,y,floor+gap/2,29)
         base += wall
         w = 62.75-upper_width/2
         top += block(w,145,32,sign*(62.75-w/2),9,thickness,3)
         # Split stops leave the middle of the connector end open.
         top += block(25,7,34,sign*38.5,63.5,thickness,2)
-    base += block(124,5,gap,0,80.5,floor,2)-diamond(0,80,floor+gap/2,48,True)
+    base += block(124,5,gap,0,80.5,floor,2)
     for x,y in pins:
         base += block(3.6,20,7.6,x,y,seat,1)
         top -= block(3.6+2*play,20+2*play,50,x,y,-1,1+play)

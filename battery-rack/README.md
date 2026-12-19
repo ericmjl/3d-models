@@ -13,7 +13,7 @@ Reserve three cells across and four deep (125.5 × 167.5 mm body). The empty rac
 
 ## Print and assemble
 
-Print lower.stl feet down and upper.stl flat with guides up, one each on separate plates at 100%. X1 Carbon estimate with PLA Basic, 0.4 mm nozzle, 0.20 mm layers, four walls, 15% infill and supports off is 273 g and 5 h 25 min below, 139 g and 2 h 49 min above. Gauges excluded.
+Open solid-wall-rack.3mf in Bambu Studio. Plate 1 contains both gauges. Plate 2 holds the lower frame feet down and the upper shelf guides up at 100% scale. The side and rear walls have no openings. The X1 Carbon estimate for plate 2 is 461 g and 8 h 18 min with PLA Basic, a 0.4 mm nozzle, 0.20 mm layers, four wall loops and 15% infill. Keep supports and brims off. The parts have 3 mm between them and 1 mm at each outer edge.
 
 Align both finger openings. Dry-fit the four tabs into the shelf slots (0.32 mm clearance per side). Check that the shelf rests flush on all three walls and that both packs slide freely without rocking or catching. Remove the batteries. Bond the shelf along the wall tops with adhesive compatible with your filament and let it cure fully. The tabs locate the shelf but do not lock it down.
 
