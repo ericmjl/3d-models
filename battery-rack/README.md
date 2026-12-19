@@ -1,6 +1,6 @@
 # Two-storey 40 V battery rack
 
-Open assembly.html and select **Estimated packs** to see the intended grip. Drag to rotate. The illustrated cases approximate the packs. They omit the electrical interfaces.
+Open assembly.html and select **Packs** to see the intended grip. Drag to rotate. The illustrated cases approximate the packs. They omit the electrical interfaces.
 
 ## Check before printing
 
