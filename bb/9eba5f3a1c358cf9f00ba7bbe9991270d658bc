@@ -1,0 +1,35 @@
+index.html
+  s_17c9a47f84f1f0::t_8e5ef43d2a880e 4
+battery-rack/README.md
+  s_17c9a47f84f1f0::t_f1bfda6a537049 1-8,11-22
+  s_17c9a47f84f1f0::t_8e5ef43d2a880e 9-10
+battery-rack/rack.py
+  s_17c9a47f84f1f0::t_c3b3514778e8f0 1-19,21-24,28-55,57-72,74-82,88-94
+  s_17c9a47f84f1f0::t_f1bfda6a537049 83-87
+  s_17c9a47f84f1f0::t_75d0812492a396 20,25-27
+  s_17c9a47f84f1f0::t_254f4aff19d62b 56,73
+battery-rack/preview.py
+  s_17c9a47f84f1f0::t_f1bfda6a537049 17
+  s_17c9a47f84f1f0::t_fa7fcd06de8e6e 1-16,18-22,24
+  s_17c9a47f84f1f0::t_8e5ef43d2a880e 23,25-29
+battery-rack/index.html
+  s_17c9a47f84f1f0::t_8e5ef43d2a880e 1-51
+battery-rack/assembly.html
+  s_17c9a47f84f1f0::t_13bf23c4c7582b 1-3630
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bb9eba5f3a1c358cf9f00ba7bbe9991270d658bc",
+  "prompts": {},
+  "sessions": {
+    "s_17c9a47f84f1f0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28e7c-a887-7303-aaaa-1f620ce69e05",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
