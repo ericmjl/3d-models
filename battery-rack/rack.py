@@ -32,11 +32,15 @@ def notch(part):
 
 lip_height = 6
 front_stop = -98
-lower_back, upper_back = 99, 81
+rear_stop = 81
 
 def lips(z):
     # A flat inside face catches the two edges of the battery shoe.
     return sum((block(29,6,lip_height,sign*30.5,front_stop-3,z,1)
+                for sign in [-1,1]), M())
+
+def split_stops(z):
+    return sum((block(25,7,34,sign*38.5,rear_stop+3.5,z,2)
                 for sign in [-1,1]), M())
 
 def rack():
@@ -54,26 +58,22 @@ def rack():
         base += wall
         w = 62.75-upper_width/2
         top += block(w,174,32,sign*(62.75-w/2),14.5,thickness,3)
-        # Split stops leave the middle of the connector end open.
-        top += block(25,7,34,sign*38.5,84.5,thickness,2)
+    base += split_stops(floor)
+    top += split_stops(thickness)
     base += block(124,5,gap,0,101.5,floor,2)
     for x,y in pins:
         base += block(3.6,20,7.6,x,y,seat,1)
         top -= block(3.6+2*play,20+2*play,50,x,y,-1,1+play)
     return base+lips(floor),top+lips(thickness)
 
-def trial(back):
+def trial():
+    back = rear_stop
     # Same finger opening and stop faces as the full rack on a thin ladder.
     part = notch(block(94,60,1.6,0,-74.75,0,2)) + lips(1.6)
     for sign in [-1,1]:
         part += block(13,back+50,1.6,sign*24,(back-44)/2,0)
     part += block(106,19,1.6,0,back-4.5,0,2)
-    if back == lower_back:
-        part += block(104,5,34,0,back+2.5,1.6,2)
-    else:
-        for sign in [-1,1]:
-            part += block(25,7,34,sign*38.5,back+3.5,1.6,2)
-    return part
+    return part + split_stops(1.6)
 
 def save(name,solid):
     assert solid.status()==m.Error.NoError
@@ -94,11 +94,17 @@ if __name__ == '__main__':
     for opening,maximum in [(lower_width,108),(upper_width,98)]:
         assert opening - 2 >= maximum + 2  # still 1 mm sliding room per side
     lift = lip_height + 1
-    for w,h,d,stop,z in [(108,110,195,lower_back,floor),(98,86,177,upper_back,seat+thickness)]:
+    stop = rear_stop
+    assert stop-front_stop == 179
+    for w,h,d,z in [(108,110,182.88,floor),(98,86,165,seat+thickness)]:
+        # The case can extend over the lip. The shoe is shorter than the case.
+        shoe_length = d-6
         assert gap >= h + lift + 3
-        assert stop-d >= front_stop+2
+        assert stop-shoe_length >= front_stop+2
         sweep = block(w,400,h,0,stop-200,z+lift)
-        drop = block(w,d,h+lift,0,stop-d/2,z)
+        drop = block(w,d,h+lift-15,0,stop-d/2,z+15)
+        drop += block(54,shoe_length,15+lift,0,stop-shoe_length/2,z)
+        assert ((base+assembly)^block(80,1,10,0,stop+.5,z)).volume()>0
         assert ((base+assembly) ^ (sweep+drop)).volume()<1e-5
         # Check nominal flat shoe against each stop even with lateral play.
         for x in (-6,0,6):
@@ -106,8 +112,5 @@ if __name__ == '__main__':
             assert ((base+assembly)^shoe).volume()>50
     save('lower',base)
     save('upper',top)
-    save('trial-8',trial(lower_back))
-    save('trial-7-5',trial(upper_back))
+    save('trial',trial())
     save('headroom',block(18,70,2,0,0,0,1))
-    for size in (10,2):
-        save(f'spacer-{size}',block(18,17,size,0,0,0,1))
