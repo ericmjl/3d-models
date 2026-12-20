@@ -1,14 +1,14 @@
 # Adjustable two-storey rack · 3 × 5 Gridfinity
 
-Open assembly.html for the animated tour. Select Adjust to preview each setting. The empty rack measures 125.5 × 209.5 × 170 mm with the stops installed. The lower opening is 112 mm wide and 120 mm high. The upper guides are 102 mm apart.
+Open assembly.html for the animated tour. Select Adjust to preview each setting. The empty rack measures 125.5 × 209.5 × 178 mm with the stops installed. The lower opening is 112 mm wide and 128 mm high. The upper guides are 102 mm apart.
 
 ## Print in Bambu Studio
 
 Open rack-3x5.3mf. Estimates use an X1 Carbon with PLA Basic, a 0.4 mm nozzle, 0.20 mm layers, four walls and 15% infill. Keep supports and brims off.
 
-1. Plate 1 (39 g, 59 min) includes both required stops, a test strip and an optional gauge. Print stop.stl twice if using individual files. The flat backs go against the bed. Press each stop into matching slots on the strip. The contact pads face the battery. The ribbed pegs should seat fully by hand, resist a gentle upward tug and come out with a deliberate straight pull. Try several cycles. If either stop rocks, slips out or needs force, pause before printing the rack. The test strip checks peg fit only.
-2. For the original four-row rack, hold the gauge on edge with 18 mm vertical above the seated Ryobi. The new opening is 8 mm shorter. Leave at least 10 mm above the pack for removal.
-3. Plate 2 (525 g, 9 h 30 min) includes the frame and shelf. Keep the saved layout with 3 mm between the parts and 1 mm at each outer edge. Both shelves need the new sockets. The earlier fixed stops cannot be adjusted.
+1. Plate 1 (39 g, 1 h) includes both required stops, a test strip and an optional gauge. Print stop.stl twice if using individual files. The flat backs go against the bed. Press each stop into matching slots on the strip. The contact pads face the battery. The ribbed pegs should seat fully by hand, resist a gentle upward tug and come out with a deliberate straight pull. Try several cycles. If either stop rocks, slips out or needs force, pause before printing the rack. The test strip checks peg fit only.
+2. The lower opening matches the original four-row rack. Hold the optional gauge on edge above the seated Ryobi to check for 18 mm of clearance. Allow at least 10 mm to lift the pack over the front lips.
+3. Plate 2 (543 g, 9 h 47 min) includes the frame and shelf. Keep the saved layout with 3 mm between the parts and 1 mm at each outer edge. Both shelves need the new sockets. The earlier fixed stops cannot be adjusted.
 
 ## Set the depth
 

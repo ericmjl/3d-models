@@ -37,7 +37,7 @@ function pack(w,d,h,accent){
 const packs=[pack(101.6,182.88,109.22,0xf3cf47),pack(94,165,80,0x9eda55)];
 const scenes=[
  ['Two independent bays','The 8 Ah pack sits below the 7.5 Ah pack. Each shelf has its own orange backstop. Battery shapes are approximate.'],
- ['A 3 × 5 base','Fifteen feet locate the solid frame on a Gridfinity baseplate. The lower opening is 112 mm wide and 120 mm tall.'],
+ ['A 3 × 5 base','Fifteen feet locate the solid frame on a Gridfinity baseplate. The lower opening is 112 mm wide and 128 mm tall.'],
  ['Set the lower stop','Lift both pegs clear, move one row at a time and press down. The fifth pair from the front gives 179 mm between stops.'],
  ['Fit the shelf','Align the four tabs and both finger pulls. Dry-fit first, then bond the shelf to the wall tops. Leave the stops removable.'],
  ['Adjust the upper bay','The 102 mm upper guides have a separate stop. The two rows of sockets allow seven settings at 5 mm intervals.'],
@@ -68,25 +68,25 @@ function update(){
  const both=mode===5||tour&&(i===0||i===5);
  base.visible=!onlyTop&&mode!==4;
  top.visible=!onlyFrame&&mode!==4&&(!tour||i>=3||i===0);
- top.position.z=128+(tour&&i===3?74*(1-ramp(.8,4.7)):0);
+ top.position.z=seat+(tour&&i===3?74*(1-ramp(.8,4.7)):0);
  if(key!==k){
   key=k;const [title,copy]=views[mode]||scenes[i];
   get('strong').textContent=title;get('p').textContent=copy;
   get('#step').textContent=tour?'0'+(i+1)+' / 06':'';
   if(mode===4)aim(0,0,17,132,.45,.48);
-  else if(mode===1)aim(0,57,active?140:20,174,.13,active?1.05:.85);
+  else if(mode===1)aim(0,57,active?148:20,174,.13,active?1.05:.85);
   else if(onlyFrame)aim(0,0,65,295);
-  else if(onlyTop)aim(0,0,145,280,.55,.92);
+  else if(onlyTop)aim(0,0,153,280,.55,.92);
   else if(tour&&i===1)aim(0,0,50,310,.55,-.67);
   else if(tour&&i===2)aim(0,55,70,268,.21,.81);
-  else if(tour&&i===4)aim(0,54,153,220,.38,1.04);
+  else if(tour&&i===4)aim(0,54,161,220,.38,1.04);
   else if(tour&&i===5)aim(0,-85,98,477,.91,.32);
-  else if(tour&&i===3)aim(0,0,132,406);else aim(0,0,114,372)
+  else if(tour&&i===3)aim(0,0,136,414);else aim(0,0,118,380)
  }
- if(tour&&playing&&i===0)aim(0,0,114,372,.6-.95*ramp(0,6),.44);
+ if(tour&&playing&&i===0)aim(0,0,118,380,.6-.95*ramp(0,6),.44);
  if(tour&&playing&&i===1)aim(0,0,54,340,-.35+.9*ramp(0,6),-.76);
  for(let j=0;j<2;j++){
-  const z=j?136:8,stop=stops[j],m=packs[j];
+  const z=j?seat+thickness:floor,stop=stops[j],m=packs[j];
   stop.visible=mode===4?j===0:mode===1?j===active:both||tour&&(j?i===4:i>=2);
   let y=81,up=0;
   if(mode===1)y=Number(sliders[j].value)-98;

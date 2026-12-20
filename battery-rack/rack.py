@@ -9,7 +9,7 @@ import trimesh as tm
 out = Path(__file__).parent
 M = m.Manifold
 lower_width, upper_width = 112, 102
-gap, floor, thickness = 120, 8, 8
+gap, floor, thickness = 128, 8, 8
 seat = floor + gap
 play = .32
 pins = [(s * 59.375, y) for s in [-1,1] for y in [-52,80]]
