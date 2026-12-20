@@ -1,22 +1,24 @@
-# Two-storey 40 V battery rack
+# Two-storey battery rack · 3 × 5
 
-Open assembly.html and select **Packs** to see the intended grip. Drag to rotate. The illustrated cases approximate the packs. They omit the electrical interfaces.
+The four-row prototype left the packs sticking out. They moved forward under vibration. This revision adds 42 mm of depth and a pair of 6 mm stops around each finger opening. The solid frame and upper shelf must both be replaced. The old width gauges still apply.
 
-## Check before printing
+Open assembly.html and select **Packs** to see the estimated cases at the rear stops without spacers. The flat shoes are simplified. Physical retention depends on the actual underside of each pack.
 
-Reserve three cells across and four deep (125.5 × 167.5 mm body). The empty rack is 178 mm tall. Allow about 230 mm loaded, plus hand clearance. Leave the front clear for withdrawal. The feet are plain, without magnets.
+## Check the fit before printing the rack
 
-- Lower bay, 8 Ah. The label reads OP40804VNM (130658004DG9). The [Ryobi OP4080A](https://www.homedepot.com/p/320326502) has [listed dimensions](https://bigeasymart.com/product/ryobi-op4080a-40-volt-lithium-ion-8-0-ah-high-capacity-battery/) of 7.2 × 4 × 4.3 inches (183 × 102 × 109 mm, length × width × height). Check the actual case including latch and rails. Target up to 108 mm wide and 122 mm high. The opening is 112 × 128 mm.
-- Upper bay, 7.5 Ah. The photos suggest about 165 × 94 × 80 mm. The label states 37 V and 277.5 Wh. Case dimensions remain estimates. Target up to 98 mm wide between the 102 mm guides. The top is open.
-- Both estimates leave about 21 mm of case beyond the front edge. The front cutouts add another 27 mm of finger room. The rack supports the cases without engaging their latches.
-- Slide check-112 around the widest section of the larger pack and check-102 around the smaller one. Check from both top and bottom and along the length. Keep at least 2 mm free on each side when centered. Measure height separately. The design allows 1 mm of inward error per face and at least 1 mm of sliding clearance per side at the target maximum widths. These are design allowances, not measured printer accuracy.
+The project rack-3x5.3mf uses an X1 Carbon with PLA Basic, 0.4 mm nozzle, 0.20 mm layers, four walls and 15% infill. Print at 100% with supports and brims off.
 
-## Print and assemble
+1. Check the existing rack first. With the Ryobi seated, measure from its highest point to the shelf underside, or bridge the wall tops with a straightedge clear of the tabs. Look for at least 18 mm. Plate 1 includes a 70 × 18 × 2 mm strip to use on edge. The 128 mm opening is now 120 mm. A 20 mm original gap leaves about 12 mm, including 7 mm to lift over the stops.
+2. Plate 1 (79 g, 1 h 54 min) checks depth and retention. Set the two thin bases on a level table. The long one with a continuous back is for the 8 Ah Ryobi OP40804VNM. The shorter one with split stops is for the 7.5 Ah pack. Center each battery with its indicator facing the finger cutout. These samples do not reproduce the full walls or ceiling.
+3. Seat each pack flat. Slide it gently forward without lifting. Both stops should catch solid plastic on the shoe before the case crosses the front edge. Check that no stop presses a release or touches a contact. Lift about 7 mm and pull out. Repeat slightly off center. If a pack rides over the stops, rocks, binds or sticks out, pause before printing plate 2.
+4. Measure the free travel. Try equal spacers at the left and right rear contact points, away from electrical contacts. Use 0, 2, 10 or 12 mm per side (stack 10 and 2 for 12). Temporarily tape them to the rear wall. Keep at least 2 mm play and check that the face stays inside the tray. For a nominal 14 mm of travel, 12 mm spacers leave 2 mm. Repeat the vibration check on a low surface while guarding the pack. Keep the spacers for the final rack.
 
-Open solid-wall-rack.3mf in Bambu Studio. Plate 1 contains both gauges. Plate 2 holds the lower frame feet down and the upper shelf guides up at 100% scale. The side and rear walls have no openings. The X1 Carbon estimate for plate 2 is 461 g and 8 h 18 min with PLA Basic, a 0.4 mm nozzle, 0.20 mm layers, four wall loops and 15% infill. Keep supports and brims off. The parts have 3 mm between them and 1 mm at each outer edge.
+## Assemble
 
-Align both finger openings. Dry-fit the four tabs into the shelf slots (0.32 mm clearance per side). Check that the shelf rests flush on all three walls and that both packs slide freely without rocking or catching. Remove the batteries. Bond the shelf along the wall tops with adhesive compatible with your filament and let it cure fully. The tabs locate the shelf but do not lock it down.
+Plate 2 (529 g, 9 h 31 min) holds both parts. Keep the saved layout with 3 mm between parts and 1 mm along the outside edges. The 125.5 × 209.5 × 170 mm empty rack has plain Gridfinity feet. Allow extra height for the upper pack and lifting.
 
-Use on a fixed, level base. The front has no restraint. Support each pack as you withdraw it. Check stability and shelf sag with an equivalent inert weight before loading. No physical fit or load test has been performed.
+Align the finger openings and dry-fit the four tabs. The lower opening is 112 mm wide with 197 mm between stops. The upper guides are 102 mm apart with 179 mm between stops. The 32 mm finger opening reaches approximately 53 mm into each shelf. Test both packs and spacers before bonding. Remove the batteries. Bond the chosen spacers to the back stops and the shelf to all three wall tops with adhesive suitable for your filament. Allow full cure. The tabs locate the shelf but do not lock it.
 
-Run `uv run rack.py` to rebuild and validate the STLs, then `uv run preview.py` to refresh the viewer.
+Use a fixed, level base and support the pack during removal. The stops are not transport latches. Test with an equivalent inert load first. Fit, vibration resistance and strength still need physical verification.
+
+Run `uv run rack.py` and `uv run preview.py` to regenerate the meshes and viewer. Regenerate the Bambu project separately after geometry changes.

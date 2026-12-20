@@ -14,7 +14,7 @@ def draw(shape, color, name):
 base, top = rack()
 draw(base,'#446277','Frame')
 draw(top.translate((0,0,seat)),'#e89936','Upper shelf')
-for label,w,d,h,y,z in [('8 Ah',101.6,182.88,109.22,78,floor),('7.5 Ah',94,165,80,60,seat+thickness)]:
+for label,w,d,h,y,z in [('8 Ah',101.6,182.88,109.22,99,floor),('7.5 Ah',94,165,80,81,seat+thickness)]:
     draw(block(54,d-6,15,0,y-d/2,z,5)+block(w,d,h-15,0,y-d/2,z+15,10),'#33373d',label+' estimate')
     draw(block(56,2,10,0,y-d,z+h-22,.8),'#c4d848',label)
 axis=dict(visible=False)

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>40 V battery rack · Gridfinity 3 × 4</title>
+<title>40 V battery rack · Gridfinity 3 × 5</title>
 <style>
 body{margin:32px auto;padding:0 5%;max-width:1100px;font:16px/1.55 system-ui;color:#203745}
 a{color:#095e67;text-underline-offset:4px}h1{font-size:clamp(28px,5vw,48px);line-height:1.1;letter-spacing:-.04em;margin:24px 0 12px}h2{font-size:21px;margin:0}
@@ -15,27 +15,32 @@ hr{border:0;border-top:1px solid #dae1e4;margin:22px 0}small{color:#536974}
 </style>
 <a href="../">← 3D Models</a>
 <h1>Two-storey battery rack</h1>
-40 V packs · 3 × 4 Gridfinity · 125.5 × 167.5 × 178 mm empty
+40 V packs · 3 × 5 Gridfinity · 125.5 × 209.5 × 170 mm empty
 <main><section>
 <nav aria-label="Model view"><button aria-pressed="true">Assembly</button><button>Lower frame</button><button>Upper shelf</button><button>With packs</button></nav>
 <iframe title="Rotatable battery rack" src="assembly.html"></iframe>
-<small>Drag to rotate. Scroll to zoom. Battery shapes are estimates.</small>
+<small>Drag to rotate. Scroll to zoom. Estimated packs shown without optional spacers.</small>
 </section><aside>
-<h2>Print the two parts</h2>
-<p>Plate 1 holds both gauges. Plate 2 holds the solid frame and shelf together. Leave supports and brims off.</p>
-<a download href="solid-wall-rack.3mf">Bambu Studio · two plates · 3MF</a>
-<a download href="lower.stl">Lower frame · STL · solid walls</a>
-<a download href="upper.stl">Upper shelf · STL</a>
-<small>X1 Carbon estimate · PLA Basic · 0.20 mm layers · 4 walls · 15% infill · 461 g · 8 h 18 min for plate 2</small>
-<hr><h2>Check the fit first</h2>
-<p>Allow 2 mm on each side of the centered pack. Check that the 8 Ah pack is at most 122 mm tall.</p>
-<a download href="check-112.stl">112 mm gauge · Ryobi OP40804VNM</a>
-<a download href="check-102.stl">102 mm gauge · 7.5 Ah pack</a>
-<a class="zip" download href="battery-rack.zip">Download all files ↓</a>
+<h2>Start with the fit test</h2>
+<p>The new shelves are 42 mm deeper. Two 6 mm stops flank each finger pull. Lift the pack about 7 mm to pull it out.</p>
+<a class="zip" download href="rack-3x5.3mf">Bambu Studio · 3 × 5 rack ↓</a>
+<b>Plate 1 · 79 g · 1 h 54 min</b>
+<a download href="trial-8.stl">8 Ah depth test · continuous back</a>
+<a download href="trial-7-5.stl">7.5 Ah depth test · split back</a>
+<a download href="headroom.stl">18 mm clearance gauge</a>
+<p>Rear spacers · <a style="display:inline" download href="spacer-2.stl">2 mm</a> or <a style="display:inline" download href="spacer-10.stl">10 mm</a> · four each</p>
+<hr><b>Plate 2 · 529 g · 9 h 31 min</b>
+<a download href="lower.stl">Lower frame · 112 mm opening</a>
+<a download href="upper.stl">Upper shelf · 102 mm opening</a>
+<small>X1 Carbon · PLA Basic · 0.20 mm layers · 4 walls · 15% infill · supports and brims off</small>
+<a class="zip" download href="battery-rack.zip">All files and instructions ↓</a>
 </aside></main>
+<hr><h2>Before printing plate 2</h2>
+<p>Check for at least 18 mm above the seated Ryobi in the original rack. The revised opening is 120 mm tall, down from 128 mm. On the depth tests, gently slide each centered pack forward. Both stops should catch the shoe before the case sticks out. Check the lift and pull, including slightly off center.</p>
+<p>Try matching rear spacers on both sides to reduce movement. Leave at least 2 mm of play. Keep the stops clear of release buttons and contacts. If the pack rides over the stops, protrudes or binds, hold off on the full print. <a href="README.md">Detailed fit and assembly instructions</a></p>
 <hr><h2>Assembly</h2>
-<p>Face both finger cutouts forward. Dry-fit the four tabs and check that both packs slide freely. Remove the packs, then bond the shelf to the three wall tops. The tabs align the parts and can lift out. Let the adhesive cure fully. Use a stationary, level base and support each pack as you pull it out.</p>
-<p>Fit and load capacity still need physical testing. The 7.5 Ah dimensions come from ruler photos.</p>
+<p>Face both finger cutouts forward. Dry-fit the four tabs and check that both packs slide freely. Remove the packs, bond any chosen spacers to the rear stops, then bond the shelf to the three wall tops. The tabs align the parts and can lift out. Let the adhesive cure fully. Use a stationary, level base and support each pack as you pull it out.</p>
+<p>Fit, vibration resistance and load capacity still need physical testing. The 7.5 Ah dimensions come from ruler photos.</p>
 <script>
 const frame=document.querySelector('iframe'), buttons=[...document.querySelectorAll('button')];
 let selected=0;

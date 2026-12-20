@@ -9,10 +9,10 @@ import trimesh as tm
 out = Path(__file__).parent
 M = m.Manifold
 lower_width, upper_width = 112, 102
-gap, floor, thickness = 128, 8, 8
+gap, floor, thickness = 120, 8, 8
 seat = floor + gap
 play = .32
-pins = [(s * 59.375, y) for s in [-1,1] for y in [-47,59]]
+pins = [(s * 59.375, y) for s in [-1,1] for y in [-52,80]]
 
 def block(w,d,h,x,y,z,r=0):
     shape = m.CrossSection.square((w-2*r,d-2*r),True)
@@ -28,36 +28,51 @@ def foot():
         (ring(1.6,2.6)+ring(3.75,4.75)).hull())
 
 def notch(part):
-    return part - block(46,64,30,0,-89,-1,16)
+    return part - block(32,72,30,0,-88,-1,12)
+
+lip_height = 6
+front_stop = -98
+lower_back, upper_back = 99, 81
+
+def lips(z):
+    # A flat inside face catches the two edges of the battery shoe.
+    return sum((block(29,6,lip_height,sign*30.5,front_stop-3,z,1)
+                for sign in [-1,1]), M())
 
 def rack():
     pad = foot()
-    base = block(125.5,167.5,floor-4.75,0,0,4.75,3.75)
+    base = block(125.5,209.5,floor-4.75,0,0,4.75,3.75)
     for x in (-42,0,42):
-        for y in (-63,-21,21,63):
+        for y in (-84,-42,0,42,84):
             base += pad.translate((x,y,0))
     base = notch(base)
-    top = notch(block(125.5,167.5,thickness,0,0,0,3.75))
+    top = notch(block(125.5,209.5,thickness,0,0,0,3.75))
     for sign in (-1,1):
         w = 62.75-lower_width/2
         x = sign*(62.75-w/2)
-        wall = block(w,143,gap,x,9,floor,2)
+        wall = block(w,174,gap,x,14.5,floor,2)
         base += wall
         w = 62.75-upper_width/2
-        top += block(w,145,32,sign*(62.75-w/2),9,thickness,3)
+        top += block(w,174,32,sign*(62.75-w/2),14.5,thickness,3)
         # Split stops leave the middle of the connector end open.
-        top += block(25,7,34,sign*38.5,63.5,thickness,2)
-    base += block(124,5,gap,0,80.5,floor,2)
+        top += block(25,7,34,sign*38.5,84.5,thickness,2)
+    base += block(124,5,gap,0,101.5,floor,2)
     for x,y in pins:
         base += block(3.6,20,7.6,x,y,seat,1)
         top -= block(3.6+2*play,20+2*play,50,x,y,-1,1+play)
-    return base,top
+    return base+lips(floor),top+lips(thickness)
 
-def gauge(width):
-    part = block(125.5,12,2,0,0,0,2)
-    w = (125.5-width)/2
-    for s in [-1,1]:
-        part += block(w,12,49,s*(width+w)/2,0,2,2)
+def trial(back):
+    # Same finger opening and stop faces as the full rack on a thin ladder.
+    part = notch(block(94,60,1.6,0,-74.75,0,2)) + lips(1.6)
+    for sign in [-1,1]:
+        part += block(13,back+50,1.6,sign*24,(back-44)/2,0)
+    part += block(106,19,1.6,0,back-4.5,0,2)
+    if back == lower_back:
+        part += block(104,5,34,0,back+2.5,1.6,2)
+    else:
+        for sign in [-1,1]:
+            part += block(25,7,34,sign*38.5,back+3.5,1.6,2)
     return part
 
 def save(name,solid):
@@ -78,11 +93,21 @@ if __name__ == '__main__':
     # Larger pack nominal 101.6 x 109.22, smaller estimated 94 x 80 (W x H).
     for opening,maximum in [(lower_width,108),(upper_width,98)]:
         assert opening - 2 >= maximum + 2  # still 1 mm sliding room per side
-    assert gap - 2 >= 122 + 4
-    for w,h,stop,z in [(108,122,78,floor),(98,86,60,seat+thickness)]:
-        sweep = block(w,400,h,0,stop-200,z)
-        assert ((base+assembly)^sweep).volume()<1e-5
+    lift = lip_height + 1
+    for w,h,d,stop,z in [(108,110,195,lower_back,floor),(98,86,177,upper_back,seat+thickness)]:
+        assert gap >= h + lift + 3
+        assert stop-d >= front_stop+2
+        sweep = block(w,400,h,0,stop-200,z+lift)
+        drop = block(w,d,h+lift,0,stop-d/2,z)
+        assert ((base+assembly) ^ (sweep+drop)).volume()<1e-5
+        # Check nominal flat shoe against each stop even with lateral play.
+        for x in (-6,0,6):
+            shoe = block(54,20,12,x,front_stop+9,z)
+            assert ((base+assembly)^shoe).volume()>50
     save('lower',base)
     save('upper',top)
-    save('check-112',gauge(lower_width))
-    save('check-102',gauge(upper_width))
+    save('trial-8',trial(lower_back))
+    save('trial-7-5',trial(upper_back))
+    save('headroom',block(18,70,2,0,0,0,1))
+    for size in (10,2):
+        save(f'spacer-{size}',block(18,17,size,0,0,0,1))
