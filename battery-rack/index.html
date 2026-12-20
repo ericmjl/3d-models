@@ -4,8 +4,8 @@
 <style>
 body{margin:32px auto;padding:0 5%;max-width:1100px;font:16px/1.55 system-ui;color:#203745}
 a{color:#095e67;text-underline-offset:4px}h1{font-size:clamp(28px,5vw,48px);line-height:1.1;letter-spacing:-.04em;margin:24px 0 12px}h2{font-size:21px;margin:0}
-main{display:grid;grid-template-columns:2fr 1fr;gap:32px;margin-top:28px}
-iframe{width:100%;height:clamp(320px,55vh,620px);border:0;border-radius:16px;background:#f2f5f6}
+main{display:grid;grid-template-columns:1.85fr 1fr;gap:32px;margin-top:28px}
+iframe{width:100%;height:clamp(560px,73vh,760px);border:0;border-radius:16px;background:#f2f5f6}
 button,.zip{cursor:pointer;padding:9px 14px;border:0;border-radius:8px;font:600 14px system-ui;background:#edf1f3;color:inherit}
 button[aria-pressed=true],.zip{background:#164e55;color:white}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -14,42 +14,28 @@ hr{border:0;border-top:1px solid #dae1e4;margin:22px 0}small{color:#536974}
 @media(max-width:760px){main{display:block}aside{margin-top:22px}}
 </style>
 <a href="../">← 3D Models</a>
-<h1>Two-storey battery rack</h1>
+<h1>Adjustable battery rack</h1>
 40 V packs · 3 × 5 Gridfinity · 125.5 × 209.5 × 170 mm empty
 <main><section>
-<nav aria-label="Model view"><button aria-pressed="true">Assembly</button><button>Lower frame</button><button>Upper shelf</button><button>With packs</button></nav>
-<iframe title="Rotatable battery rack" src="assembly.html?v=179"></iframe>
-<small>Drag to rotate. Scroll to zoom. Battery shapes are approximate.</small>
+<iframe title="Animated rack assembly, adjustable stops and battery removal" src="assembly.html?v=adjust1"></iframe>
+<small><a href="assembly.html?v=adjust1">Full-screen tour ↗</a> · Select Adjust to try each bay independently.</small>
 </section><aside>
-<h2>One depth for both packs</h2>
-<p>Both shelves have 179 mm between stops. Two 6 mm stops flank each finger pull. Lift the pack about 7 mm to pull it out.</p>
-<a class="zip" download href="rack-3x5.3mf">Bambu Studio · 3 × 5 rack ↓</a>
-<b>Plate 1 · 32 g · 54 min · optional</b>
-<a download href="trial.stl">Shared depth test · split back</a>
+<h2>Seven settings per shelf</h2>
+<p>Lift the orange stop, move both pegs to a matching pair of slots and press down. Set each shelf from 159 to 189 mm in 5 mm steps.</p>
+<p><b>Start at 179 mm.</b> Both packs fit this spacing on the fixed test piece. Count five slots from the front.</p>
+<a class="zip" download href="rack-3x5.3mf">Bambu Studio · two plates ↓</a>
+<hr><b>Plate 1 · 39 g · 59 min</b>
+<a download href="stop.stl">Removable stop · print two</a>
+<a download href="socket-test.stl">Socket test strip</a>
 <a download href="headroom.stl">18 mm clearance gauge</a>
-<hr><b>Plate 2 · 538 g · 9 h 45 min</b>
+<hr><b>Plate 2 · 525 g · 9 h 30 min</b>
 <a download href="lower.stl">Lower frame · 112 mm opening</a>
 <a download href="upper.stl">Upper shelf · 102 mm opening</a>
 <small>X1 Carbon · PLA Basic · 0.20 mm layers · 4 walls · 15% infill · supports and brims off</small>
-<a class="zip" download href="battery-rack.zip">All files and instructions ↓</a>
+<a class="zip" download href="battery-rack.zip">All files and offline tour ↓</a>
 </aside></main>
-<hr><h2>Before printing plate 2</h2>
-<p>Check for at least 18 mm above the seated Ryobi in the original rack. The revised opening is 120 mm tall, down from 128 mm. On the shared depth test, gently slide each centered pack forward. Both stops should catch the shoe before the case sticks out. Check the lift and pull, including slightly off center.</p>
-<p>Both packs fit the shorter test piece. No spacers are needed. Keep the stops clear of release buttons and contacts. If the pack rides over the stops, protrudes or binds, hold off on the full print. <a href="README.md">Detailed fit and assembly instructions</a></p>
-<hr><h2>Assembly</h2>
-<p>Face both finger cutouts forward. Dry-fit the four tabs and check that both packs slide freely. Remove the packs, then bond the shelf to the three wall tops. The tabs align the parts and can lift out. Let the adhesive cure fully. Use a stationary, level base and support each pack as you pull it out.</p>
-<p>Assembled fit, vibration resistance and load capacity still need physical testing. The 7.5 Ah dimensions come from ruler photos.</p>
-<script>
-const frame=document.querySelector('iframe'), buttons=[...document.querySelectorAll('button')];
-let selected=0;
-function showView(i){
- selected=i;
- buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
- const win=frame.contentWindow, plot=win.document.querySelector('.plotly-graph-div');
- if(!plot?.data)return;
- const traces=plot.data.map((t,j)=>({...t,visible:i===3||(i===0?j<2:j===i-1)}));
- win.Plotly.react(plot,traces,{...plot.layout,margin:{t:0,l:0,r:0,b:0},updatemenus:[],scene:{...plot.layout.scene,xaxis:{visible:false},yaxis:{visible:false},zaxis:{visible:false},aspectmode:'data'}},{displayModeBar:false,responsive:true});
-}
-buttons.forEach((b,i)=>b.onclick=()=>showView(i));
-frame.onload=()=>showView(selected);
-</script></html>
+<hr><h2>Test the pegs first</h2>
+<p>Press both stops into the test strip one at a time. The ribs should hold under a gentle tug and release with a deliberate upward pull. Check for looseness after several cycles. The new mechanism still needs physical testing for fit and vibration resistance.</p>
+<h2>Assembly and use</h2>
+<p>Face the two contact pads toward the battery. Install the lower stop, align the finger pulls and dry-fit the shelf over the four tabs. Check that the pack can lift 7 mm over the front lips. Remove the packs and bond only the shelf to the wall tops. Leave both stops removable.</p>
+<p>Empty the bay before adjusting it. Use a stationary, level base and support each pack as you withdraw it. <a href="README.md">Detailed instructions</a></p></html>

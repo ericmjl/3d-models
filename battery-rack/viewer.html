@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adjustable battery rack · Assembly and use</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f3;color:#15393c;font:15px/1.4 system-ui}main{display:grid;grid-template-rows:1fr auto;height:100dvh}section{position:relative;min-height:0}canvas{position:absolute;width:100%;height:100%;touch-action:none}footer{background:white;padding:14px 18px;border-radius:16px 16px 0 0}button{font:inherit;color:inherit;border:none;background:#e8efee;border-radius:8px;padding:7px 12px;cursor:pointer}button[aria-pressed=true],#play{background:#115653;color:white}nav,.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}nav{position:absolute;top:10px;left:12px}nav button{font-size:13px}strong{font-size:17px}p{margin:5px 0 10px;min-height:42px}input{accent-color:#147673;min-width:50px;flex:1}small{font-size:12px;letter-spacing:1px;font-weight:700;color:#397777}#hint{position:absolute;bottom:6px;right:12px;color:#496567;font-size:12px;pointer-events:none}#step{margin-right:8px}#depth{display:none}label{display:flex;gap:8px;align-items:center;margin:5px 0}output{font-variant-numeric:tabular-nums}
+@media(max-width:500px){body{font-size:13px}footer{padding:10px}nav{gap:3px;left:5px}nav button{padding:6px;font-size:12px}strong{font-size:15px}}
+</style>
+<main><section><canvas aria-label="Rotatable 3D model of a two-tier battery rack"></canvas>
+<nav><button>Tour</button><button>Adjust</button><button>Frame</button><button>Shelf</button><button>Stop</button><button>Loaded</button></nav>
+<div id="hint">Drag to rotate · Scroll to zoom</div></section>
+<footer><small id="step"></small><strong></strong><p></p>
+<div id="transport" class="row"><button id="play">Pause</button><button id="prev" aria-label="Previous scene">←</button><input id="time" type="range" min="0" max="35.99" step=".01" value="0" aria-label="Tour position"><button id="next" aria-label="Next scene">→</button></div>
+<div id="depth"><label>Lower<input type="range" min="159" max="189" step="5" value="179"><output>179 mm</output></label><label>Upper<input type="range" min="159" max="189" step="5" value="179"><output>179 mm</output></label></div>
+</footer></main>
+<script>const meshes=/*meshes*/;</script><script>/*bundle*/</script></html>
