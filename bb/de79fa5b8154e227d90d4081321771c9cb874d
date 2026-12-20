@@ -1,0 +1,32 @@
+battery-rack/rack.py
+  s_17c9a47f84f1f0::t_f1101111047a36 70,72,75
+  s_17c9a47f84f1f0::t_7a6e55db283951 112-113
+  s_17c9a47f84f1f0::t_62897d5338c196 12,15,31-40,44,46,49,53,56,58-59,63,65-69,71,73-74,96-106,109-110
+  s_17c9a47f84f1f0::t_aaff441670fc7a 111
+battery-rack/index.html
+  s_17c9a47f84f1f0::t_3f53b361444364 3,18,22,24-36,38-40,42-43
+index.html
+  s_17c9a47f84f1f0::t_3f53b361444364 4
+battery-rack/README.md
+  s_17c9a47f84f1f0::t_3f53b361444364 1,3,5,7,9,11-14,16,18,20,22-24
+battery-rack/preview.py
+  s_17c9a47f84f1f0::t_62897d5338c196 17
+battery-rack/assembly.html
+  s_17c9a47f84f1f0::t_c2998d3ffd7d98 3628
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bbde79fa5b8154e227d90d4081321771c9cb874d",
+  "prompts": {},
+  "sessions": {
+    "s_17c9a47f84f1f0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28e7c-a887-7303-aaaa-1f620ce69e05",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
