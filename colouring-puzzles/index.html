@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour-in jigsaws · 3D Models</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:2rem 5vw 4rem;max-width:1180px;background:#faf8f2;color:#182e35;font:1.05rem/1.55 system-ui,sans-serif}
+a{color:#006655;text-underline-offset:.2em}
+h1{font-size:clamp(2.4rem,6vw,4.5rem);line-height:1.06;letter-spacing:-.055em;margin:.6em 0 .22em}
+p,ol{max-width:68ch}
+nav{display:flex;align-items:center;gap:1.35rem;flex-wrap:wrap;margin:1.6rem 0 2.4rem}
+nav a:first-child{background:#006655;color:white;padding:.7em 1.2em;border-radius:2em;text-decoration:none;font-weight:650}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:1.4rem}
+section a{background:white;border:1px solid #dcdad1;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;font-weight:700}
+section a:hover,section a:focus-visible{outline:3px solid #07816e}
+figure{margin:0;aspect-ratio:1;background:url(challenge/guide.png) var(--x) var(--y)/300% 200% no-repeat}
+span{display:flex;align-items:center;justify-content:space-between;padding:1rem}
+small{color:#006655}
+h2{margin:2em 0 .5em}
+li{margin-bottom:.8em}
+</style>
+<main>
+<a href="../">← 3D Models</a>
+<h1>Colour-in jigsaws</h1>
+<p>Pick a picture, print the pieces and put them together. Colour the white spaces between the raised black lines, then take the puzzle apart to let the paint dry.</p>
+<p><strong>Six pictures · 25 pieces each · 171 mm square when assembled</strong></p>
+<nav><a href="challenge/challenge.zip" download>Download all six ↓</a><a href="#print">Print settings</a><a href="challenge/guide.png">Picture guide</a></nav>
+<section aria-label="Download individual puzzles">
+<a href="challenge/pup.stl" download><figure aria-hidden="true" style="--x:0%;--y:0%"></figure><span>Rescue puppy<small>STL ↓</small></span></a>
+<a href="challenge/dino.stl" download><figure aria-hidden="true" style="--x:50%;--y:0%"></figure><span>Dinosaur<small>STL ↓</small></span></a>
+<a href="challenge/unicorn.stl" download><figure aria-hidden="true" style="--x:100%;--y:0%"></figure><span>Unicorn<small>STL ↓</small></span></a>
+<a href="challenge/train.stl" download><figure aria-hidden="true" style="--x:0%;--y:100%"></figure><span>Steam train<small>STL ↓</small></span></a>
+<a href="challenge/farm.stl" download><figure aria-hidden="true" style="--x:50%;--y:100%"></figure><span>Farm animals<small>STL ↓</small></span></a>
+<a href="challenge/ocean.stl" download><figure aria-hidden="true" style="--x:100%;--y:100%"></figure><span>Under the sea<small>STL ↓</small></span></a>
+</section>
+<h2 id="print">One puzzle per plate</h2>
+<p>Each STL lays out all 25 pieces separately in a 219 × 219 mm area. Print any picture on its own or run six plates for the set. The optional sample is an extra print.</p>
+<ol>
+<li><a download href="challenge/fit-test.stl">Download the two-piece test</a> to try the fit and your markers first. The models have passed digital checks and still need a test print.</li>
+<li>Centre one STL at 100% scale. Use white PLA, a 0.4 mm nozzle and 0.20 mm layers including the first. Print flat without supports or a brim. Check clearance around the purge tower and any excluded areas.</li>
+<li><strong>Switch to black before layer 17</strong> (3.4 mm in the preview). Only the raised lines on layers 17 and 18 should print black. Set the change for each plate in your slicer. STL files contain no colour settings.</li>
+</ol>
+<p>Designed for ages 4–6 with adult supervision. These puzzles haven’t undergone toy safety testing. Check for rough edges and damaged tabs before play. Keep away from children who put pieces in their mouths.</p>
+</main>
+</html>
