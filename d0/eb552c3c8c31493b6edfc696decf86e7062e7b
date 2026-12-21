@@ -1,0 +1,25 @@
+colouring-puzzles/unicorn-100/README.md
+  s_3aeefa3551aa66::t_d3ffc95887255d 1-7
+colouring-puzzles/unicorn-100/index.html
+  s_3aeefa3551aa66::t_9637a69af49846 1-52
+index.html
+  s_3aeefa3551aa66::t_9637a69af49846 4
+colouring-puzzles/index.html
+  s_3aeefa3551aa66::t_9637a69af49846 37-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d0eb552c3c8c31493b6edfc696decf86e7062e7b",
+  "prompts": {},
+  "sessions": {
+    "s_3aeefa3551aa66": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29a83-9d1b-7ae3-93a7-e9bd7a4a1780",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
