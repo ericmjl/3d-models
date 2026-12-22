@@ -1,0 +1,25 @@
+colouring-puzzles/tray/README.md
+  s_3aeefa3551aa66::t_1ce28b28e63c73 1-17
+colouring-puzzles/tray/index.html
+  s_3aeefa3551aa66::t_1ce28b28e63c73 38-43,48,118-154
+colouring-puzzles/tray/prototype.py
+  s_3aeefa3551aa66::t_1ce28b28e63c73 5,15-25,27-28,31-37,39,42-48,50-55,57-73,75,78-81,84,87-104,108-111,113-114,117,119-120,123-126,129,131-152,154,157-174,177-250
+  s_3aeefa3551aa66::t_43768a5bc7a8a8 1-4,6-14,26,29-30,38,40-41,49,56,74,76-77,82-83,85-86,105-106,112,115-116,118,121-122,127-128,130,153,155-156,175-176,251
+  s_3aeefa3551aa66::t_f9ed5158c04e33 107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "75d797770432b1addd226b22153dedb5de0f82d6",
+  "prompts": {},
+  "sessions": {
+    "s_3aeefa3551aa66": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29a83-9d1b-7ae3-93a7-e9bd7a4a1780",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
