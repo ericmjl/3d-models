@@ -37,22 +37,37 @@ def roundbox(x, y, z, w, d, h, r):
     )
 
 
-# Y points out of the tray. The two ears are self-supporting ramps.
+# The model axes are X along the hinge, +Y out of the tray, +Z up.
+# Two flexible arms run parallel to the print bed. The model below
+# approximates ear deflection with translation for the assembly checks.
+def ear():
+    outside = Polygon([(-5, 0), (0.6, 0), (7.5, 6.9), (7.5, 11.8), (-5, 11.8)])
+    lug = prism(outside, 19.4, 6)
+    # 2 mm wide insertion ramp over a closed socket.
+    ramp = prism(Polygon([(18, 9.42), (18, 13), (23.114285714, 13)]), -4, 13)
+    # ramp uses Y,Z coordinates as X,Z after transposing the horizontal axes.
+    lug -= ramp.transform(((0, 1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0)))
+    socket = Point(4.5, 7.8).buffer(1.9)
+    return lug - prism(socket, 18, 9)
+
+
 def rim():
-    part = roundbox(-33, -26, 0, 66, 26, 12, 2)
-    part -= block(-28, -28, 7, 56, 21, 6)
-    for x in [-25.4, 19.4]:
-        ear = Polygon(
-            [(-1, 0), (0.6, 0), (7.5, 6.9), (7.5, 9.3), (6.5, 10.3), (-1, 10.3)]
-        )
-        part += prism(ear, x, 6)
-    # A peaked roof keeps strands out of the horizontal bore.
-    bore = (
-        Point(4.5, 7.8)
-        .buffer(1.1)
-        .union(Polygon([(3.72, 8.57), (5.28, 8.57), (4.5, 9.35)]))
-    )
-    part -= prism(bore, -28, 56)
+    part = roundbox(-33, -32, 0, 66, 32, 12, 2)
+    part -= block(-28, -34, 7, 56, 27, 6)
+    # Full-height relief slots around two 2.0 mm wide spring arms.
+    for sign in [-1, 1]:
+        cut = roundbox(17.9, -28, -1, 9.7, 30, 15, 1.3)
+        # Blend the beam into the rear crossbar with 1.5 mm root fillets.
+        foot = union_all([box(19.6, -30, 25.2, -28), box(21.4, -29, 23.4, -4)])
+        foot = foot.buffer(1.5).buffer(-1.5).simplify(0.005)
+        arm = md.CrossSection(
+            [np.array(orient_polygons(foot).exterior.coords)[:-1]]
+        ).extrude(7)
+        lug = ear()
+        if sign < 0:
+            cut, arm, lug = [item.mirror((1, 0, 0)) for item in (cut, arm, lug)]
+        part -= cut
+        part += arm + lug
     # A vertical slot leaves a spring with one fixed end and room to flex.
     part -= block(-13, -2.1, -1, 25, 2.2, 14)
     part -= block(10, -2.2, -1, 2, 5, 14)
@@ -69,15 +84,15 @@ def rim():
         ]
     )
     part += prism(spring, -15, 25)
-    for x in [-30.5, 27.5]:
+    for x in [-31.5, 28.5]:
         part += roundbox(x, -18, 11.9, 3, 8, 1.3, 0.6)
     return part
 
 
 def lid():
-    part = roundbox(-33, -26, 0, 66, 26, 5, 2)
+    part = roundbox(-33, -32, 0, 66, 32, 5, 2)
     part += prism(Polygon([(-0.1, 0), (0, 0), (2.4, 2.4), (-0.1, 2.4)]), -17, 34)
-    for x in [-30.5, 27.5]:
+    for x in [-31.5, 28.5]:
         part -= roundbox(x - 0.4, -18.4, -1, 3.8, 8.8, 2.6, 1)
     return part
 
@@ -98,25 +113,24 @@ def profile(reach):
             (-1, 6.9),
         ]
     )
-    return union_all([nose.union(barrel).convex_hull, paddle]).difference(
-        Point(0, 0).buffer(1.075)
+    return union_all([nose.union(barrel).convex_hull, paddle]).intersection(
+        box(-6, -4, 1.5, 10)
     )
 
 
 def clip(reach):
-    # Print the cam end first. Contact only the last 5 mm of the spring.
-    part = prism(profile(2.0), -19, 38) + prism(profile(reach), 5, 14)
-    # One or two grooves on the outer face identify the clips after removal.
-    for x in [13] if reach < 3.3 else [12, 15]:
-        part -= block(x, 1.0, 3, 1.4, 1, 3.5)
-    # Thumb recess with a sloping ceiling when stood on end.
-    grip = Polygon([(1.55, 2.7), (0.95, 3.3), (0.95, 5.65), (1.55, 6.25)])
-    part -= prism(grip, -11, 22)
+    part = prism(profile(2), -19, 38) + prism(profile(reach), 5, 14)
+    # A common bed plane supports the arm, barrel and both integral journals.
+    pivot = Point(0, 0).buffer(1.65).intersection(box(-2, -2, 1.5, 2))
+    part += prism(pivot, -20.65, 41.3)
+    # One or two grooves on the top edge, printed as short vertical channels.
+    for x in [12] if reach < 3.3 else [10, 14]:
+        part -= block(x, -4, 7.95, 1.6, 6, 1)
     return part
 
 
-def upright(part):
-    return part.transform(((0, -1, 0, 0), (0, 0, 1, 0), (-1, 0, 0, 19)))
+def flat(part):
+    return part.transform(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 1.5)))
 
 
 def mesh(part):
@@ -129,12 +143,31 @@ def mesh(part):
 
 def build():
     base, top = mesh(rim()), mesh(lid())
-    parts = [("Rim", base, 115, 104), ("Lid", top, 115, 150)]
+    parts = [("Rim", base, 115, 104), ("Lid", top, 115, 155)]
     body = rim()
     cover = lid().translate((0, 0, 12))
     assert (body ^ cover).volume() < 1e-6
     for name, reach, y in [("Light", 3.23, 107), ("Firm", 3.43, 147)]:
         paddle = clip(reach)
+        # Snap in with the lever open. Check the swept solid against the
+        # rigid rim, then solve the outward displacement needed by each ear.
+        free = body - ear() - ear().mirror((1, 0, 0))
+        opened = paddle.rotate((-88, 0, 0))
+        peak = 0
+        for height in np.linspace(14, 7.8, 63):
+            trial = opened.translate((0, 4.5, height))
+            assert (free ^ trial).volume() < 1e-6
+            for side in [-1, 1]:
+                lug = ear() if side == 1 else ear().mirror((1, 0, 0))
+                for d in np.linspace(0, 1.3, 27):
+                    if (trial ^ lug.translate((side * d, 0, 0))).volume() < 1e-6:
+                        break
+                else:
+                    raise ValueError("Blocked insertion")
+                assert 25.4 + d < 27.6
+                peak = max(peak, d)
+        assert d == 0 and peak > 1
+        print(name, "peak ear travel", peak)
         contact = []
         for angle in range(0, 89):
             moving = paddle.rotate((-angle, 0, 0)).translate((0, 4.5, 7.8))
@@ -146,10 +179,10 @@ def build():
                 contact.append(angle)
         print(name, "spring contact", min(contact), max(contact))
         assert min(contact) > 0 and max(contact) < 60
-        parts.append((name, mesh(upright(paddle)), 175, y))
+        parts.append((name, mesh(flat(paddle)), 185, y))
     for name, obj, x, y in parts:
         print(name, obj.extents)
-        obj.export(name.lower() + ".stl")
+        obj.export("snap-" + name.lower() + ".stl")
     project(parts)
 
 
@@ -199,7 +232,7 @@ def project(parts):
     meta(
         plate,
         plater_id=1,
-        plater_name="Latch test - light below, firm above",
+        plater_name="Pinless - light front, firm rear",
         locked="false",
     )
     for j in range(1, 5):
@@ -211,7 +244,7 @@ def project(parts):
         )
     with (
         ZipFile("../../battery-rack/rack-3x5.3mf") as src,
-        ZipFile("latch-test.3mf", "w", ZIP_DEFLATED) as dest,
+        ZipFile("pinless.3mf", "w", ZIP_DEFLATED) as dest,
     ):
         for n in ["[Content_Types].xml", "_rels/.rels"]:
             dest.writestr(
@@ -226,7 +259,7 @@ def project(parts):
         settings.update(
             wall_loops="4",
             enable_support="0",
-            brim_type="outer_only",
+            brim_type="no_brim",
             brim_width="5",
             brim_object_gap="0.1",
             sparse_infill_density="15%",

@@ -43,7 +43,7 @@ footer{display:flex;padding:14px;align-items:center;gap:8px}input{accent-color:#
 @media(max-width:680px){.directions{grid-template-columns:1fr;gap:0}}
 </style>
 <main>
-<header><a href="../">← Colour-in puzzles</a><span class="tag">Design 02 · Revision 2</span></header>
+<header><a href="../">← Colour-in puzzles</a><span class="tag">Design 02 · Revision 3</span></header>
 <h1>Side-latch puzzle trays</h1>
 <p>Stack up to six finished puzzles. Two clips hold each joint, and one lid covers the stack. <a href="#sample">Print the latch sample ↓</a></p>
 <div class="layout">
@@ -59,7 +59,7 @@ footer{display:flex;padding:14px;align-items:center;gap:8px}input{accent-color:#
 <aside>
 <nav aria-label="Assembly steps"><button>Locked</button><button>Unclip</button><button>Open</button><button>Lift</button><button>Close</button></nav>
 <small id="step"></small><h2 id="title"></h2><p id="copy" aria-live="polite"></p>
-<svg id="detail" viewBox="0 0 300 178" role="img" aria-label="Cross section of the active joint. The orange hook rotates about a fixed pin and clears the tapered ledge.">
+<svg id="detail" viewBox="0 0 300 178" role="img" aria-label="Cross section of the active joint. The orange hook rotates about its built-in pivots and clears the tapered ledge.">
 <rect width="300" height="178" rx="12" fill="#f5f3ed"/>
 <g stroke-linejoin="round" stroke-width="1.2" stroke="#194f4a">
 <path fill="#69b5a4" d="M13 106H111V66H167V162H13Z"/>
@@ -92,16 +92,16 @@ footer{display:flex;padding:14px;align-items:center;gap:8px}input{accent-color:#
 </svg>
 <h2>Four corner guides</h2><p>Short keys enter matching sockets in the next tray or lid. A 0.4 mm gap on each side allows the parts to slide together. The flat rims carry the weight.</p></section>
 <section>
-<svg viewBox="0 0 260 112" role="img" aria-label="A wide paddle pivoting between two fixed ears with alignment marks">
+<svg viewBox="0 0 260 112" role="img" aria-label="A wide paddle pivoting between two flexible arms">
 <rect x="8" y="8" width="244" height="96" rx="10" fill="#99d2bc"/>
 <path d="M8 42H252" stroke="#194f4a" stroke-width="2"/>
 <rect x="56" y="20" width="148" height="68" rx="8" fill="#fd8b3e" stroke="#884321"/>
-<rect x="80" y="32" width="100" height="20" rx="10" fill="#cc622b"/>
+
 <path stroke="#286b66" stroke-width="14" d="M29 74H54M206 74H231"/>
-<path stroke="#194f4a" stroke-width="4" d="M32 74H228"/>
-<path stroke="white" stroke-width="4" d="M36 30H52M60 30H71M189 30H200M208 30H224"/>
+<path stroke="#194f4a" stroke-width="4" d="M49 74H63M197 74H211"/>
+
 </svg>
-<h2>Clips with a positive stop</h2><p>Pull at the thumb recess. A small bump at the hinge is designed to click into a recess. Look straight at each clip to check that the white marks line up and that the hooks sit over their ledges.</p></section>
+<h2>Clips with a positive stop</h2><p>A pivot at each end of the clip snaps into a socket. A separate bump on the barrel presses against a spring to hold the hook over the ledge. Pull the upper edge outward to release.</p></section>
 <section>
 <svg viewBox="0 0 260 112" role="img" aria-label="Finger scoop in the side of the puzzle pocket">
 <rect x="35" y="5" width="190" height="102" rx="9" fill="#69b5a4"/>
@@ -116,41 +116,41 @@ footer{display:flex;padding:14px;align-items:center;gap:8px}input{accent-color:#
 <p class="note">The <a href="../">25-piece puzzles</a> measure about 171 mm square, leaving 1.5 mm around each side when centred. The 7 mm floor can use sparse infill. Each 1.2 mm key fits a 1.6 mm deep socket. The 320 mm Rainbow Unicorn needs a larger tray. Let the paint dry, keep the trays level and support the bottom with both hands.</p>
 <p class="note"><b>Latch clearance.</b> The shorter hook has 1.7 mm of overlap when centred. A two-dimensional check of the opening motion found no contact with the hinge above, including at 0.4 mm of lateral shift. This check assumes rigid parts and does not test how tightly the latch holds.</p>
 <section id="sample">
-<small>One joint · Adult fit test</small>
-<h2>Print the latch prototype</h2>
-<p>Try two clips on the same rim. The plate includes the rim, lid and both clips. Supply a straight 60 mm piece of 1.75 mm filament for the removable pin.</p>
-<div class="downloads"><a href="latch-test.3mf" download>Download Bambu project ↓</a><a href="latch-test.zip" download>Project, STLs and instructions ↓</a></div>
-<p class="note">X1 Carbon · PLA · 0.4 mm nozzle · 0.20 mm layers · 49 min 36 s · 20.28 g estimated</p>
+<small>Revision 3 · Adult bench test</small>
+<h2>Print the pinless latch</h2>
+<p>Each clip has two built-in pivots. Press them into the spring arms on the rim. No separate axle or hardware is needed.</p>
+<div class="downloads"><a href="pinless.3mf" download>Download pinless 3MF ↓</a><a href="pinless.zip" download>Project, STLs and instructions ↓</a></div>
+<p class="note" id="estimate">X1 Carbon · PLA · 0.4 mm nozzle · 0.20 mm layers · 42 min 45 s · 23.17 g estimated</p>
 <div class="directions">
-<svg viewBox="0 0 335 245" role="img" aria-label="Front view of the test joint. Pin passes through both ears and the clip. One groove identifies light and two identify firm.">
-<rect width="335" height="245" rx="14" fill="#f4f2ea"/>
+<div>
+<svg viewBox="0 0 335 228" role="img" aria-label="Front view of two integral pivots entering sloped sockets. Move the slider to seat the clip.">
+<rect width="335" height="228" rx="14" fill="#f4f2ea"/>
 <g stroke="#194f4a" stroke-width="1.4" stroke-linejoin="round">
-<rect x="36" y="48" width="264" height="20" rx="3" fill="#286b66"/>
-<rect x="36" y="68" width="264" height="48" rx="3" fill="#99d2bc"/>
-<rect x="66" y="75" width="24" height="41" fill="#498e83"/>
-<rect x="246" y="75" width="24" height="41" fill="#498e83"/>
-<rect x="92" y="51" width="152" height="42" rx="5" fill="#fd8b3e"/>
-<path fill="#c66027" stroke="none" d="M124 59h88v12h-88zM102 58h5v14h-5zM115 58h5v14h-5z"/>
-<path stroke="#153d38" stroke-dasharray="4 3" d="M66 85H270"/>
-<path stroke-width="4" d="M48 85H66 M270 85H288"/>
-<path fill="none" d="M108 49V34H65 M216 93V131H240 M288 85H315V36"/>
+<path fill="#99d2bc" d="M20 192V138H44V181H88V139H247V181H291V138H315V192Z"/>
+<defs><g id="socket"><path fill="#34786e" d="M53 181V120H71L80 129V181Z"/><path fill="#153d38" stroke-dasharray="3 2" d="M53 130H80V147H53Z"/></g></defs>
+<use href="#socket" id="leftEar"/><use href="#socket" id="rightEar" transform="translate(335 0) scale(-1 1)"/>
+<g id="snapClip">
+<path fill="#fd8b3e" d="M82 129H253V148H82Z"/>
+<path fill="#ffb469" d="M74.5 131.1H82V146H74.5Z M253 131.1H260.5V146H253Z"/>
+<path fill="#ff9d53" d="M82 121H128V124H135V121H253V132H82Z"/>
+</g>
 </g>
 <g font-family="system-ui" fill="#163c3c" font-size="12" font-weight="600">
-<text x="25" y="27">Two grooves</text><text x="211" y="27">Filament pin</text>
-<text x="243" y="135">Clip</text><text x="38" y="161">Light</text><text x="192" y="161">Firm</text>
-<text x="38" y="225">One groove</text><text x="192" y="225">Two grooves</text>
-</g>
-<path fill="#fd8b3e" stroke="#884321" d="M36 171h104v34H36zM190 171h104v34H190z"/>
-<path fill="#ae4c20" d="M48 177h4v12h-4zM198 177h4v12h-4zM206 177h4v12h-4zM58 177h60v12H58zM212 177h60v12h-60z"/>
+<text x="167" y="23" text-anchor="middle">Press both ends down together</text>
+<text x="167" y="214" text-anchor="middle" id="snapNote">Align both pivots</text></g>
+<path stroke="#a85020" stroke-width="2" fill="none" d="M91 32v31l-5 -6m5 6 5 -6 M244 32v31l-5 -6m5 6 5 -6"/>
 </svg>
+<label class="row">Align <input type="range" min="0" max="100" value="0" id="snap" aria-label="Seat the built-in pivots"> Seat</label>
+</div>
 <ol>
-<li>Remove the brims. Clear the slot behind the flexible strip on the rim.</li>
-<li>Start with the <b>firm clip</b>. Face the thumb recess out and the hook in. Align the thicker end of the barrel with the free end of the strip. Slide the filament through both ears and the barrel.</li>
-<li>Swing the clip open, seat the lid on the keys and close the hook over the ledge. Try lifting the lid gently at the clip with the rim on the table.</li>
-<li>Pull out the pin and compare the light clip. Check for binding, cracking or unintended release over ten cycles.</li>
+<li>Print all four parts flat as saved. Clear the slots around the two flexible arms.</li>
+<li>Face the sockets toward you. Hold the one-notch clip out flat, hook up and notch on your left. Press the pivots down the ramps until both seat. Stop if the arms whiten or crack.</li>
+<li>Set the lid onto the keys with its ledge facing you. Swing the clip up over the ledge. Check the latch through ten cycles.</li>
+<li>For a firmer catch, remove the lid, swing the clip out flat and ease one socket outward to free its pivot. Try the two-notch clip.</li>
 </ol>
 </div>
-<p class="note"><b>Bench sample only.</b> The pin is loose. Keep all parts away from children. The illustration uses contrasting colours for clarity. The plate prints in one colour. Physical fit and retention are untested.</p>
+<p class="note">The rim measures 66 × 39.5 × 13.2 mm. Both clips use 3.3 mm pivots in 3.8 mm sockets. The slider illustrates assembly with exaggerated clearances. The full tray above remains a concept.</p>
+<p class="note"><b>Not load tested.</b> Keep the removable clips away from children. The <a href="latch-test.zip" download>earlier loose-pin kit</a> uses different parts.</p>
 </section>
 </main>
 <img id="art" src="../challenge/guide.png" alt="">
@@ -179,11 +179,9 @@ function latch(z,t){
   face([at(-19,...p),at(19,...p),at(19,...q),at(-19,...q)],orange[i%3],'#884321')
  }
  face(profile.map(p=>at(19,...p)),orange[1],'#884321');
- face([at(-10,1.51,2),at(10,1.51,2),at(10,1.51,6),at(-10,1.51,6)],'#bc5827',null);
  for(const side of [-1,1]){
    const x=side>0?19.4:-25.4;
-   box(x,94,z+5.75,6,6.55,4.1,deep);
-   face([at(15*side,1.52,5.5),at(19*side,1.52,5.5),at(19*side,1.52,7),at(15*side,1.52,7)],'white',null);
+   box(x,94,z+5.75,6,7.5,6.05,deep);
  }
  const barrel=[];
  for(let i=0;i<24;i++){
@@ -232,15 +230,9 @@ function label(z,index){
  ctx.font='8px system-ui';ctx.textAlign='center';ctx.fillText(['🐶','🦕','🦄','🚂','🐮','🐟'][index],5,8);
  ctx.restore();
 }
-function marks(z){
- for(const side of [-1,1]){
- const x=side*21;
- face([[x,94,z+1.3],[x+side*4,94,z+1.3],[x+side*4,94,z+2.8],[x,94,z+2.8]],'white',null)
- }
-}
 function lid(z,opacity){
  ctx.save();ctx.globalAlpha=opacity;
- box(-94,-94,z,188,188,5,deep);catchLip(z);marks(z);
+ box(-94,-94,z,188,188,5,deep);catchLip(z);
  plane(-94,-94,z+5.1,188,188);ctx.strokeStyle='#79b6a3';ctx.lineWidth=1.4;ctx.strokeRect(6,6,176,176);
  if(back){ctx.translate(188,188);ctx.rotate(Math.PI)}ctx.fillStyle='#d4eee0';ctx.textAlign='center';ctx.font='bold 13px system-ui';ctx.fillText('COLOUR-IN',94,92);ctx.font='bold 17px system-ui';ctx.fillText('PUZZLES',94,112);ctx.restore();ctx.restore()
 }
@@ -259,7 +251,7 @@ function draw(){
     box(-94,-94,base,188,188,12,teal);
     label(base,(i+j)%6);
    } else tray(base,(i+j)%6);
-   marks(base);
+
    if(j===0&&open<1)lid(base+12+open*52,1-smooth((open-.28)/.72));
    if(j===0)latch(base,release);
 
@@ -281,7 +273,7 @@ function draw(){
  get('step').textContent='Step '+(k+1)+' of 5  ·  '+(back?'Back':'Front');
  get('height').textContent=(12*n+5)+' mm';
  get('title').textContent=['Check both sides','Release both clips','Lift off the lid',n===1?'Single tray':'Take the top tray','Stack and close'][k];
- get('copy').textContent=['Check that both hooks cover the ledges and the white marks align. Hold the stack by its base.','An adult pulls the orange thumb recess outward and swings the clip clear. Repeat on the back.','Lift the lid straight off the corner guides. '+(n===1?'The puzzle stays in its tray.':'The lower trays stay clipped together.'),n===1?'This tray is already free. Choose two or more trays to see how a tray lifts off the stack.':'Open the two clips on the tray below. Lift the top tray straight up with the puzzle inside.','Align the corner keys with the sockets. Seat each rim flat before closing both clips. Fit the lid last.'][k];
+ get('copy').textContent=['Check both pivots on each clip and make sure the hooks cover the ledges. Hold the stack by its base.','An adult pulls the upper edge of the clip outward and swings the clip clear. Repeat on the back.','Lift the lid straight off the corner guides. '+(n===1?'The puzzle stays in its tray.':'The lower trays stay clipped together.'),n===1?'This tray is already free. Choose two or more trays to see how a tray lifts off the stack.':'Open the two clips on the tray below. Lift the top tray straight up with the puzzle inside.','Align the corner keys with the sockets. Seat each rim flat before closing both clips. Fit the lid last.'][k];
  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))
  }
 }
@@ -313,4 +305,14 @@ buttons.forEach((b,j)=>b.onclick=()=>{
 get('reset').onclick=()=>go(0);time.oninput=()=>go(+time.value);
 get('flip').onclick=()=>{back=!back;get('flip').textContent=back?'View front':'View back';draw()};
 count.onchange=puzzle.onchange=draw;art.onload=draw;draw();
+function seatClip(){
+ const progress=Number(get('snap').value)/100;
+ const d=progress<.55?0:progress<.73?smooth((progress-.55)/.18):1-smooth((progress-.89)/.11);
+ const rise=progress<.55?58-progress*75:16.75*(1-progress)/.45;
+ get('snapClip').setAttribute('transform','translate(0 '+(-rise)+')');
+ get('leftEar').setAttribute('transform','translate('+(-6*d)+' 0)');
+ get('rightEar').setAttribute('transform','translate('+(335+6*d)+' 0) scale(-1 1)');
+ get('snapNote').textContent=progress<.55?'Align both pivots':progress<.99?'Arms spread apart':'Pivots seated';
+}
+get('snap').oninput=seatClip;seatClip();
 </script></html>
