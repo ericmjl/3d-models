@@ -243,7 +243,7 @@ def project(parts):
             identify_id=j + 40,
         )
     with (
-        ZipFile("../../battery-rack/rack-3x5.3mf") as src,
+        ZipFile("../../../battery-rack/rack-3x5.3mf") as src,
         ZipFile("pinless.3mf", "w", ZIP_DEFLATED) as dest,
     ):
         for n in ["[Content_Types].xml", "_rels/.rels"]:

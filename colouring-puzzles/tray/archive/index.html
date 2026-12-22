@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Side-latch puzzle trays · 3D Models</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#163c3c;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:22px clamp(12px,4vw,54px) 38px}
+a{color:#14615c;text-underline-offset:4px}header,.row,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{font-size:14px}small,.tag{font-size:11px;letter-spacing:.12em;font-weight:750;text-transform:uppercase}
+.tag{border:1px solid #b3c8bf;border-radius:40px;padding:6px 12px}
+h1{font-size:clamp(32px,5.5vw,64px);letter-spacing:-.055em;line-height:1.06;margin:30px 0 10px}
+p{margin:6px 0 16px;color:#425d5c}h2{font-size:22px;letter-spacing:-.03em;margin:7px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(282px,1fr);gap:18px;margin:24px 0}
+.stage,aside{border:1px solid #d7e0da;border-radius:20px;overflow:hidden}
+.stage{background:radial-gradient(ellipse at 50% 35%,#f9fcf7,#e0ebe5);display:flex;flex-direction:column;justify-content:space-between}
+canvas{display:block;width:100%;aspect-ratio:1.44;min-height:0}
+.tools{padding:14px 16px 0;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;font-weight:600;color:inherit;background:#fff;border:1px solid #bfd1ca;border-radius:10px;padding:10px 13px;cursor:pointer}
+button:hover,select:hover{border-color:#0d675c}button:focus-visible,select:focus-visible{outline:3px solid #f79d56}button:disabled{opacity:.38;cursor:default}
+button[aria-pressed=true],#play{background:#125e56;color:white;border-color:#125e56}
+#play{flex:1;white-space:nowrap}aside{padding:18px;background:white;display:flex;flex-direction:column}
+nav{gap:4px}nav button{flex:1;padding:8px 2px;font-size:13px}
+aside p{font-size:15px;min-height:70px}aside small{color:#826035;margin-top:15px}
+#detail{width:100%;display:block;max-height:220px;margin:auto}
+footer{display:flex;padding:14px;align-items:center;gap:8px}input{accent-color:#125e56;width:100%;min-width:40px}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-block:1px solid #ccdad2;padding:16px 0;margin-bottom:16px}
+.info b{font-size:21px;display:block}.info span{font-size:14px;color:#47615d}
+.note{font-size:14px;max-width:85ch}#art{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}aside nav{grid-column:1/-1}aside small{grid-column:1}#detail{grid-row:2/5;grid-column:2}aside p{min-height:0}.tools{padding:12px 12px 0}}
+@media(max-width:560px){aside{display:flex;padding:14px}.info{gap:9px}.info b{font-size:16px}.info span{font-size:12px}button,select{font-size:13px;padding:9px}#detail{max-height:145px}h1{margin-top:20px}header{font-size:13px}.tag{font-size:10px}.layout{gap:10px;margin:16px 0}aside p{min-height:64px}}
+@media(max-width:375px){nav button{font-size:11px}aside{padding:9px}.tools{gap:4px}footer{padding:8px}select,button{font-size:12px;padding:8px 6px}}
+.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin:24px 0}
+.details section{border:1px solid #d7e0da;border-radius:16px;padding:16px;background:#fff}
+.details p{font-size:15px;margin:0}.details h2{font-size:18px}
+.details svg{width:100%;height:112px;display:block}
+#which{font:600 13px system-ui;text-align:center;color:#286b66;margin:8px auto}
+@media(min-width:561px) and (max-width:900px){#which{grid-column:2;grid-row:5}}
+#sample{border-top:1px solid #ccdad2;margin:24px 0;padding-top:24px}
+.downloads{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:16px 0}
+.downloads a:first-child{color:white;background:#125e56;text-decoration:none;border-radius:10px;padding:12px 16px;font-weight:600}
+.directions{display:grid;grid-template-columns:minmax(230px,350px) 1fr;gap:20px;align-items:center}
+.directions ol{padding-left:22px}.directions li{margin:8px 0}
+@media(max-width:680px){.directions{grid-template-columns:1fr;gap:0}}
+</style>
+<main>
+<header><a href="../../">← Colour-in puzzles</a><span class="tag">Design 02 · Revision 3</span></header>
+<h1>Side-latch puzzle trays</h1>
+<p>Stack up to six finished puzzles. Two clips hold each joint, and one lid covers the stack. <a href="#sample">Print the latch sample ↓</a></p>
+<div class="layout">
+<div class="stage">
+<div class="tools">
+<select id="count" aria-label="Number of trays"><option value="1">1 tray</option><option value="2">2 trays</option><option value="3" selected>3 trays</option><option value="4">4 trays</option><option value="5">5 trays</option><option value="6">6 trays</option></select>
+<select id="puzzle" aria-label="Top puzzle"><option>Rescue puppy</option><option>Dinosaur</option><option selected>Unicorn</option><option>Steam train</option><option>Farm animals</option><option>Under the sea</option></select>
+<button id="flip">View back</button>
+</div>
+<canvas id="model" width="1440" height="1000" aria-label="Oblique view of modular green trays with orange latches"></canvas>
+<footer><button id="play">Play demo</button><input id="time" type="range" min="0" max="4" step=".01" value="2" aria-label="Opening and closing sequence" style="flex:3"><button id="reset" aria-label="Reset to closed stack">Reset</button></footer>
+</div>
+<aside>
+<nav aria-label="Assembly steps"><button>Locked</button><button>Unclip</button><button>Open</button><button>Lift</button><button>Close</button></nav>
+<small id="step"></small><h2 id="title"></h2><p id="copy" aria-live="polite"></p>
+<svg id="detail" viewBox="0 0 300 178" role="img" aria-label="Cross section of the active joint. The orange hook rotates about its built-in pivots and clears the tapered ledge.">
+<rect width="300" height="178" rx="12" fill="#f5f3ed"/>
+<g stroke-linejoin="round" stroke-width="1.2" stroke="#194f4a">
+<path fill="#69b5a4" d="M13 106H111V66H167V162H13Z"/>
+<path fill="#fffdf5" d="M13 80.4H99V106H13Z"/>
+<path fill="#202f31" d="M29 77.2h13v3.2H29z M72 77.2h13v3.2H72z"/>
+<g id="cap"><path fill="#246a64" d="M13 26H167V46.8H186.2L167 66H13Z"/>
+<text x="24" y="51" fill="white" stroke="none" font-size="13" id="capText">Lid</text></g>
+<path d="M167 116V87H203V116Z" fill="#34786e"/>
+<g id="lever"><path fill="#ff9144" d="M195 100V44.4H172.6V31.6H210Q215 31.6 215 37V100Z"/>
+<path d="M210 57v24" stroke="#a64b22" stroke-width="3" stroke-linecap="round"/>
+<circle cx="203" cy="99.6" r="16.4" fill="#ed772f"/>
+<circle cx="195" cy="109" r="3.1" fill="#fff6dc"/></g>
+<circle cx="203" cy="99.6" r="6.4" fill="#f8e4bc"/>
+</g>
+<g font-family="system-ui" font-size="12" font-weight="600"><text x="24" y="98" fill="#194f4a">Puzzle</text><text x="24" y="139" fill="#173f3b">Tray floor</text><text x="220" y="19" fill="#8e461c">Side view</text></g>
+</svg>
+<div id="which"></div>
+</aside>
+</div>
+<div class="info"><div><b>174 × 174 mm</b><span>Puzzle pocket</span></div><div><b id="height"></b><span>Closed height with lid</span></div><div><b>1.4 mm</b><span>Nominal gap above the artwork</span></div></div>
+<h2>What keeps the stack together?</h2>
+<div class="details">
+<section>
+<svg viewBox="0 0 260 112" role="img" aria-label="Corner key fitting into a socket in the upper tray">
+<path fill="#246a64" d="M14 7H246V40H182V27H150V40H14Z"/>
+<path fill="#8dcab8" stroke="#194f4a" d="M14 89H133V75H154V66H178V75H246V105H14Z"/>
+<path stroke="#875320" stroke-dasharray="3 3" fill="none" d="M154 64V31 M178 64V31"/>
+<path d="M88 48v25m-6 -7l6 7 6 -7" fill="none" stroke="#155851" stroke-width="2"/>
+<text x="22" y="28" fill="white" font-size="12">Underside</text><text x="188" y="63" fill="#155851" font-size="12">Key</text>
+</svg>
+<h2>Four corner guides</h2><p>Short keys enter matching sockets in the next tray or lid. A 0.4 mm gap on each side allows the parts to slide together. The flat rims carry the weight.</p></section>
+<section>
+<svg viewBox="0 0 260 112" role="img" aria-label="A wide paddle pivoting between two flexible arms">
+<rect x="8" y="8" width="244" height="96" rx="10" fill="#99d2bc"/>
+<path d="M8 42H252" stroke="#194f4a" stroke-width="2"/>
+<rect x="56" y="20" width="148" height="68" rx="8" fill="#fd8b3e" stroke="#884321"/>
+
+<path stroke="#286b66" stroke-width="14" d="M29 74H54M206 74H231"/>
+<path stroke="#194f4a" stroke-width="4" d="M49 74H63M197 74H211"/>
+
+</svg>
+<h2>Clips with a positive stop</h2><p>A pivot at each end of the clip snaps into a socket. A separate bump on the barrel presses against a spring to hold the hook over the ledge. Pull the upper edge outward to release.</p></section>
+<section>
+<svg viewBox="0 0 260 112" role="img" aria-label="Finger scoop in the side of the puzzle pocket">
+<rect x="35" y="5" width="190" height="102" rx="9" fill="#69b5a4"/>
+<rect x="49" y="14" width="162" height="84" rx="3" fill="#286b66"/>
+<path fill="#286b66" d="M50 34Q9 56 50 78M210 34Q251 56 210 78"/>
+<rect x="56" y="20" width="148" height="72" rx="3" fill="#fffdf5"/>
+<path d="M130 20V45C103 30 103 81 130 66V92M56 56H88C73 83 124 83 109 56M130 56H160C144 30 194 30 180 56H204" stroke="#849e9a" fill="none"/>
+<path stroke="#d86920" stroke-width="3" fill="none" d="M5 56h37l-8 -7m8 7 -8 7 M255 56h-37l8 -7m-8 7 8 7"/>
+</svg>
+<h2>Finger scoops on both sides</h2><p>Two rounded, 30 mm wide scoops reach under the edge pieces. To start taking the puzzle apart, lift one edge piece at a time. Keep hands away from the clips.</p></section>
+</div>
+<p class="note">The <a href="../../">25-piece puzzles</a> measure about 171 mm square, leaving 1.5 mm around each side when centred. The 7 mm floor can use sparse infill. Each 1.2 mm key fits a 1.6 mm deep socket. The 320 mm Rainbow Unicorn needs a larger tray. Let the paint dry, keep the trays level and support the bottom with both hands.</p>
+<p class="note"><b>Latch clearance.</b> The shorter hook has 1.7 mm of overlap when centred. A two-dimensional check of the opening motion found no contact with the hinge above, including at 0.4 mm of lateral shift. This check assumes rigid parts and does not test how tightly the latch holds.</p>
+<section id="sample">
+<small>Revision 3 · Adult bench test</small>
+<h2>Print the pinless latch</h2>
+<p>Each clip has two built-in pivots. Press them into the spring arms on the rim. No separate axle or hardware is needed.</p>
+<div class="downloads"><a href="../pinless.3mf" download>Download pinless 3MF ↓</a><a href="../pinless.zip" download>Project, STLs and instructions ↓</a></div>
+<p class="note" id="estimate">X1 Carbon · PLA · 0.4 mm nozzle · 0.20 mm layers · 42 min 45 s · 23.17 g estimated</p>
+<div class="directions">
+<div>
+<svg viewBox="0 0 335 228" role="img" aria-label="Front view of two integral pivots entering sloped sockets. Move the slider to seat the clip.">
+<rect width="335" height="228" rx="14" fill="#f4f2ea"/>
+<g stroke="#194f4a" stroke-width="1.4" stroke-linejoin="round">
+<path fill="#99d2bc" d="M20 192V138H44V181H88V139H247V181H291V138H315V192Z"/>
+<defs><g id="socket"><path fill="#34786e" d="M53 181V120H71L80 129V181Z"/><path fill="#153d38" stroke-dasharray="3 2" d="M53 130H80V147H53Z"/></g></defs>
+<use href="#socket" id="leftEar"/><use href="#socket" id="rightEar" transform="translate(335 0) scale(-1 1)"/>
+<g id="snapClip">
+<path fill="#fd8b3e" d="M82 129H253V148H82Z"/>
+<path fill="#ffb469" d="M74.5 131.1H82V146H74.5Z M253 131.1H260.5V146H253Z"/>
+<path fill="#ff9d53" d="M82 121H128V124H135V121H253V132H82Z"/>
+</g>
+</g>
+<g font-family="system-ui" fill="#163c3c" font-size="12" font-weight="600">
+<text x="167" y="23" text-anchor="middle">Press both ends down together</text>
+<text x="167" y="214" text-anchor="middle" id="snapNote">Align both pivots</text></g>
+<path stroke="#a85020" stroke-width="2" fill="none" d="M91 32v31l-5 -6m5 6 5 -6 M244 32v31l-5 -6m5 6 5 -6"/>
+</svg>
+<label class="row">Align <input type="range" min="0" max="100" value="0" id="snap" aria-label="Seat the built-in pivots"> Seat</label>
+</div>
+<ol>
+<li>Print all four parts flat as saved. Clear the slots around the two flexible arms.</li>
+<li>Face the sockets toward you. Hold the one-notch clip out flat, hook up and notch on your left. Press the pivots down the ramps until both seat. Stop if the arms whiten or crack.</li>
+<li>Set the lid onto the keys with its ledge facing you. Swing the clip up over the ledge. Check the latch through ten cycles.</li>
+<li>For a firmer catch, remove the lid, swing the clip out flat and ease one socket outward to free its pivot. Try the two-notch clip.</li>
+</ol>
+</div>
+<p class="note">The rim measures 66 × 39.5 × 13.2 mm. Both clips use 3.3 mm pivots in 3.8 mm sockets. The slider illustrates assembly with exaggerated clearances. The full tray above remains a concept.</p>
+<p class="note"><b>Not load tested.</b> Keep the removable clips away from children. The <a href="../latch-test.zip" download>earlier loose-pin kit</a> uses different parts.</p>
+</section>
+</main>
+<img id="art" src="../../challenge/guide.png" alt="">
+<script>
+const get=id=>document.getElementById(id), canvas=get('model'),ctx=canvas.getContext('2d'),art=get('art'),count=get('count'),puzzle=get('puzzle'),time=get('time'),play=get('play'),buttons=[...document.querySelectorAll('nav button')];
+let back=false,running=false,start=0,position=2,previous='';
+const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function point(x,y,z){return [360+2.04*x-1.14*y,252+.60*x+1.07*y-2.02*z]}
+function face(points,fill,stroke='#194f4a',width=1.2){
+ ctx.beginPath();points.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](...point(...p)));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function plane(x,y,z,w,d){const [u,v]=point(x,y,z);ctx.save();ctx.transform(2.04,.60,-1.14,1.07,u,v);ctx.beginPath();ctx.rect(0,0,w,d);ctx.clip()}
+function box(x,y,z,w,d,h,colors){
+ const a=x+w,b=y+d,c=z+h;
+ face([[x,b,z],[a,b,z],[a,b,c],[x,b,c]],colors[0]);
+ face([[a,b,z],[a,y,z],[a,y,c],[a,b,c]],colors[1]);
+ face([[x,y,c],[a,y,c],[a,b,c],[x,b,c]],colors[2])
+}
+const teal=['#60ac9e','#397f77','#99d2bc'],deep=['#286b66','#1b514f','#498e83'],orange=['#fd8b3e','#bc5827','#ffb261'];
+function latch(z,t){
+ const a=t*88*Math.PI/180;
+ function at(x,d,h){return [x,98.5+d*Math.cos(a)+h*Math.sin(a),z+7.8+h*Math.cos(a)-d*Math.sin(a)]}
+ const profile=[[-1,0],[1.5,0],[1.5,8.5],[-3.8,8.5],[-3.8,6.9],[-1,6.9]];
+ for(let i=0;i<profile.length;i++){
+  const p=profile[i],q=profile[(i+1)%profile.length];
+  face([at(-19,...p),at(19,...p),at(19,...q),at(-19,...q)],orange[i%3],'#884321')
+ }
+ face(profile.map(p=>at(19,...p)),orange[1],'#884321');
+ for(const side of [-1,1]){
+   const x=side>0?19.4:-25.4;
+   box(x,94,z+5.75,6,7.5,6.05,deep);
+ }
+ const barrel=[];
+ for(let i=0;i<24;i++){
+  const r=i*Math.PI/12;
+  barrel.push([98.5+2.05*Math.cos(r),z+7.8+2.05*Math.sin(r)]);
+ }
+ for(let i=17;i<29;i++){
+  const p=barrel[i%24],q=barrel[(i+1)%24];
+  face([[-19,...p],[19,...p],[19,...q],[-19,...q]],i<23?orange[0]:orange[2],null)
+ }
+ face(barrel.map(p=>[19,...p]),orange[1],'#884321');
+}
+function catchLip(z){
+ face([[-17,94,z],[17,94,z],[17,96.4,z+2.4],[-17,96.4,z+2.4]],deep[0]);
+ face([[-17,94,z+2.4],[17,94,z+2.4],[17,96.4,z+2.4],[-17,96.4,z+2.4]],deep[2])
+}
+function tray(z,index){
+ box(-94,-94,z,188,188,12,teal);
+ catchLip(z);
+ face([[-87,-87,z+12],[87,-87,z+12],[87,87,z+12],[-87,87,z+12]],'#336e65');
+ face([[-87,-87,z+7],[87,-87,z+7],[87,87,z+7],[-87,87,z+7]],'#86bead',null);
+ for(const side of [-1,1]){
+   const recess=[];
+   for(let a=0;a<=Math.PI+.001;a+=Math.PI/24)recess.push([side*(94-15*Math.sin(a)),15*Math.cos(a),z+5]);
+   face(recess,'#214944')
+ }
+ box(-85.5,-85.5,z+7,171,171,3.6,['#e6e4d9','#d2d1c8','#fff']);
+ plane(-85.5,-85.5,z+10.6,171,171);
+ if(back){ctx.translate(171,171);ctx.rotate(Math.PI)}
+ if(art.naturalWidth)ctx.drawImage(art,5+610*(index%3),5+610*Math.floor(index/3),600,600,0,0,171,171);
+ ctx.restore();
+ for(const x of [-92,89])for(const y of [-91,83])box(x,y,z+12,3,8,1.2,deep);
+ for(const s of [-1,1]){
+   const scoop=[];
+   for(let a=0;a<=Math.PI+.001;a+=Math.PI/24)scoop.push([s*(85.5+8.5*Math.sin(a)),15*Math.cos(a),z+12]);
+   face(scoop,'#214944');
+ }
+ face([[94,-15,z+12],[94,15,z+12],[94,15,z+5],[94,-15,z+5]],'#29635d');
+ label(z,index)
+}
+function label(z,index){
+ const [u,v]=point(-83,94.3,z+2);ctx.save();ctx.transform(2.04,.6,0,2.02,u,v);ctx.fillStyle='#153d38';ctx.font='bold 6px system-ui';ctx.fillText(puzzle.options[index].text.toUpperCase(),0,0,54);ctx.restore();
+ const [a,b]=point(38,94.3,z+11);
+ ctx.save();ctx.transform(2.04,.6,0,2.02,a,b);
+ ctx.fillStyle='#fffdf5';ctx.fillRect(0,0,10,10);
+ ctx.font='8px system-ui';ctx.textAlign='center';ctx.fillText(['🐶','🦕','🦄','🚂','🐮','🐟'][index],5,8);
+ ctx.restore();
+}
+function lid(z,opacity){
+ ctx.save();ctx.globalAlpha=opacity;
+ box(-94,-94,z,188,188,5,deep);catchLip(z);
+ plane(-94,-94,z+5.1,188,188);ctx.strokeStyle='#79b6a3';ctx.lineWidth=1.4;ctx.strokeRect(6,6,176,176);
+ if(back){ctx.translate(188,188);ctx.rotate(Math.PI)}ctx.fillStyle='#d4eee0';ctx.textAlign='center';ctx.font='bold 13px system-ui';ctx.fillText('COLOUR-IN',94,92);ctx.font='bold 17px system-ui';ctx.fillText('PUZZLES',94,112);ctx.restore();ctx.restore()
+}
+function draw(){
+ const n=Number(count.value),i=puzzle.selectedIndex,t=position,phase=t<=3?t:3*(4-t);
+ const release=smooth(phase),open=smooth(phase-1),lower=smooth((phase-2)*2.5),lift=n>1?smooth((phase-2.4)/.6):0;
+ const k=t>3.04?4:t>2.01?3:Math.round(t),z=6*n-12;
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,720,500);
+ ctx.save();ctx.translate(360,250);const scale=.97-.13*lift-.055*Math.max(0,n-4);ctx.scale(scale,scale);ctx.translate(-360,-250+lift*35);
+ ctx.save();ctx.shadowColor='#143f4155';ctx.shadowBlur=36;ctx.shadowOffsetY=18;
+ face([[-94,-94,-6*n],[94,-94,-6*n],[94,94,-6*n],[-94,94,-6*n]],'#447060',null);ctx.restore();
+ for(let j=n-1;j>=0;j--){
+   const base=z-12*j+(j===0?lift*56:0);
+
+   if(j>0 && !(j===1 && lift>0)) {
+    box(-94,-94,base,188,188,12,teal);
+    label(base,(i+j)%6);
+   } else tray(base,(i+j)%6);
+
+   if(j===0&&open<1)lid(base+12+open*52,1-smooth((open-.28)/.72));
+   if(j===0)latch(base,release);
+
+   if(j<n-1)latch(base-12-(j===0?lift*56:0),j===0?lower:0)
+ }
+ ctx.restore();
+ const showLower=n>1 && phase>2;
+ const active=showLower?lower:release;
+ const angle=active*88,shift=-100*(showLower?lift:open);
+ get('which').textContent=showLower?'Tray to tray · lower clips':'Lid to tray · top clips';
+ get('capText').textContent=showLower?'Top tray':'Lid';
+ get('lever').setAttribute('transform','rotate('+angle+' 203 99.6)');
+ get('cap').setAttribute('transform','translate(0 '+shift+')');
+
+ time.value=t;
+ const key=[k,n,back].join(',');
+ if(previous!==key){
+ previous=key;
+ get('step').textContent='Step '+(k+1)+' of 5  ·  '+(back?'Back':'Front');
+ get('height').textContent=(12*n+5)+' mm';
+ get('title').textContent=['Check both sides','Release both clips','Lift off the lid',n===1?'Single tray':'Take the top tray','Stack and close'][k];
+ get('copy').textContent=['Check both pivots on each clip and make sure the hooks cover the ledges. Hold the stack by its base.','An adult pulls the upper edge of the clip outward and swings the clip clear. Repeat on the back.','Lift the lid straight off the corner guides. '+(n===1?'The puzzle stays in its tray.':'The lower trays stay clipped together.'),n===1?'This tray is already free. Choose two or more trays to see how a tray lifts off the stack.':'Open the two clips on the tray below. Lift the top tray straight up with the puzzle inside.','Align the corner keys with the sockets. Seat each rim flat before closing both clips. Fit the lid last.'][k];
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))
+ }
+}
+function stop(){running=false;play.textContent='Play demo';cancelAnimationFrame(frame)}
+let frame;
+function go(t){stop();position=t;draw()}
+function tick(now){
+ if(!running)return;
+ const elapsed=(now-start)/1000;
+ position=elapsed<1?0:elapsed<10?Math.min(3,(elapsed-1)/2.5):Math.min(4,3+(elapsed-10)/5);
+ draw();if(position===4)stop();else frame=requestAnimationFrame(tick)
+}
+play.onclick=()=>{cancelAnimationFrame(frame);if(running){stop();play.textContent='Resume';return}
+ start=performance.now()-(play.textContent==='Resume'?(position<3?1+position*2.5:10+(position-3)*5)*1000:0);
+ running=true;play.textContent='Pause';frame=requestAnimationFrame(tick)};
+buttons.forEach((b,j)=>b.onclick=()=>{
+ stop();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return go(j);
+ const from=position,at=performance.now(),duration=j===4?1400:500*Math.abs(j-(from>3?3*(4-from):from));
+ if(!duration)return go(j);
+ function step(now){
+  const r=clamp((now-at)/duration);
+  const initial=from>3?3*(4-from):from;
+  position=j===4?4-initial*(1-r)/3:initial+(j-initial)*r;draw();
+  if(r<1)frame=requestAnimationFrame(step)
+ }
+ frame=requestAnimationFrame(step)
+});
+get('reset').onclick=()=>go(0);time.oninput=()=>go(+time.value);
+get('flip').onclick=()=>{back=!back;get('flip').textContent=back?'View front':'View back';draw()};
+count.onchange=puzzle.onchange=draw;art.onload=draw;draw();
+function seatClip(){
+ const progress=Number(get('snap').value)/100;
+ const d=progress<.55?0:progress<.73?smooth((progress-.55)/.18):1-smooth((progress-.89)/.11);
+ const rise=progress<.55?58-progress*75:16.75*(1-progress)/.45;
+ get('snapClip').setAttribute('transform','translate(0 '+(-rise)+')');
+ get('leftEar').setAttribute('transform','translate('+(-6*d)+' 0)');
+ get('rightEar').setAttribute('transform','translate('+(335+6*d)+' 0) scale(-1 1)');
+ get('snapNote').textContent=progress<.55?'Align both pivots':progress<.99?'Arms spread apart':'Pivots seated';
+}
+get('snap').oninput=seatClip;seatClip();
+</script></html>

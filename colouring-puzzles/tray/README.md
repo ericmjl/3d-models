@@ -1,18 +1,23 @@
-# Pinless latch test • revision 3
+# Stackable puzzle trays
 
-Use pinless.3mf for a single-colour X1 Carbon plate. The four snap-*.stl files are alternatives. Print at 100% with a 0.4 mm nozzle, 0.20 mm layers and four walls. Both clips lie flat. No support, brim, axle or other hardware is required. The sample has been sliced in PLA but has not been physically tested.
+Use puzzle-trays.3mf or the three individual STL files at 100% scale. Each tray holds one 171 mm colour-in jigsaw. The 320 mm Rainbow Unicorn is too large.
 
-## Fit the clip
+| Plate | File | Size including guides (mm) | X1 Carbon estimate | PLA |
+| --- | --- | --- | --- | --- |
+| 1 | bottom.stl | 209.5 × 209.5 × 14.6 | 4 h 34 min | 179 g |
+| 2 | middle.stl | 209.5 × 209.5 × 11 | 2 h 44 min | 135 g |
+| 3 | tray-lid.stl | 209.5 × 209.5 × 4 | 2 h 09 min | 111 g |
 
-1. Let the parts cool. Check the two long slots and the small spring behind the hinge. Remove any threads or first-layer flash. Both socket arms must move outward freely. Stop if the plastic turns white or cracks.
-2. Put the rim on the table with its two sockets facing you. Start with the one-notch clip for a gentler test. Hold it open like a little shelf extending toward you. The flat print face points down, the hook points up, and the notches sit on your left.
-3. Place both short pivots on the sloping entrances. Gently press the barrel straight down, near both ends. The arms should spread and spring back. Check that both pivots sit inside their sockets. Do not force the clip.
-4. With the clip open, fit the lid over the two keys, ledge toward you. Swing the clip up until the hook sits over the ledge. Hold the base on the table and gently lift the lid at the latch. Pull the top edge of the clip outward to release.
-5. Repeat ten times. Check that neither pivot escapes and that the clip stays closed. If the catch feels loose, try the two-notch clip. Both have the same pivots. The second clip presses 0.20 mm farther into the spring during rotation.
-6. To swap clips, remove the lid first. With the clip open, ease one arm outward just enough to lift the adjacent pivot clear, then slide the other end out. Do not pry with tools.
+For one puzzle, print plates 1 and 3. For six, print plate 1 once, plate 2 five times and plate 3 once. The assembled six-puzzle stack is 60.4 mm high without a baseplate. Allow about 20 h 22 min and 964 g of PLA, excluding time between jobs.
 
-## Dimensions and limits
+Print flat as saved with a 0.4 mm nozzle, 0.20 mm layers, three walls, 12% infill, no brim and no supports. Let the bed cool before removing each part. Try the lid on the bottom first. Check flatness, especially across the centre of the lid and around the short bridges over the slots. Physical fit has not been tested.
 
-The rim measures 66 × 39.5 × 13.2 mm. The lid measures 66 × 34.4 × 5 mm. The clips span 41.3 mm including both pivots. Each 3.3 mm pivot has a small print flat and fits a 3.8 mm socket. The 1.25 mm nominal engagement per side is a design target. The generator checks rigid clearance with translated socket arms. It cannot predict print tolerances, spring fatigue or retention under load.
+The bottom has 25 Gridfinity feet spaced 42 mm apart. The bottom works on a flat table too. Magnets and hardware are unnecessary. The 174 × 174 × 5 mm pocket leaves 1.4 mm above the raised outlines. The eight guides on the rim stand 2.2 mm high and enter 2.6 mm deep slots with 0.5 mm nominal clearance per side. Each extra tray adds 8.8 mm in height.
 
-This is an adult bench sample. Keep the removable clips away from children. Do not use it to carry a load. Parts from the original loose-pin version are incompatible.
+Lower each tray straight down. Lift at the front and rear recesses. Use the side scoops to lift a puzzle piece. Keep the stack level and support the bottom with both hands. Gravity holds the stack together. The lid lifts off freely.
+
+## Source
+
+The foot geometry derives from Gridfinity Rebuilt by Kenneth Hodson, revision 284f018eba0fe9452ef3fa492997726c6a25e57e. See GRIDFINITY-LICENSE.txt. The upper stack interface is custom.
+
+In the repository, run `uv run build.py` in this folder to reuse the published bottom and rebuild the middle, lid and project. To regenerate the bottom, pass the Gridfinity bin skill's 5 × 5 × 2U STL as the first argument. The script retains its lowest 6.4 mm. Run `uv run verify.py` to check the exports and the six puzzle footprints.
