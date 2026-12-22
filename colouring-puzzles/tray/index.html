@@ -35,11 +35,17 @@ footer{display:flex;padding:14px;align-items:center;gap:8px}input{accent-color:#
 .details svg{width:100%;height:112px;display:block}
 #which{font:600 13px system-ui;text-align:center;color:#286b66;margin:8px auto}
 @media(min-width:561px) and (max-width:900px){#which{grid-column:2;grid-row:5}}
+#sample{border-top:1px solid #ccdad2;margin:24px 0;padding-top:24px}
+.downloads{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:16px 0}
+.downloads a:first-child{color:white;background:#125e56;text-decoration:none;border-radius:10px;padding:12px 16px;font-weight:600}
+.directions{display:grid;grid-template-columns:minmax(230px,350px) 1fr;gap:20px;align-items:center}
+.directions ol{padding-left:22px}.directions li{margin:8px 0}
+@media(max-width:680px){.directions{grid-template-columns:1fr;gap:0}}
 </style>
 <main>
 <header><a href="../">← Colour-in puzzles</a><span class="tag">Design 02 · Revision 2</span></header>
 <h1>Side-latch puzzle trays</h1>
-<p>Stack up to six finished puzzles. Two clips hold each joint, and one lid covers the stack.</p>
+<p>Stack up to six finished puzzles. Two clips hold each joint, and one lid covers the stack. <a href="#sample">Print the latch sample ↓</a></p>
 <div class="layout">
 <div class="stage">
 <div class="tools">
@@ -109,7 +115,43 @@ footer{display:flex;padding:14px;align-items:center;gap:8px}input{accent-color:#
 </div>
 <p class="note">The <a href="../">25-piece puzzles</a> measure about 171 mm square, leaving 1.5 mm around each side when centred. The 7 mm floor can use sparse infill. Each 1.2 mm key fits a 1.6 mm deep socket. The 320 mm Rainbow Unicorn needs a larger tray. Let the paint dry, keep the trays level and support the bottom with both hands.</p>
 <p class="note"><b>Latch clearance.</b> The shorter hook has 1.7 mm of overlap when centred. A two-dimensional check of the opening motion found no contact with the hinge above, including at 0.4 mm of lateral shift. This check assumes rigid parts and does not test how tightly the latch holds.</p>
-<p class="note"><b>Prototype plan · No print files yet.</b> Print a short two-level latch sample first. Check that the pin stays captive, the catch holds and the hook swings freely. Then try two full trays with a dry puzzle. Check for bowing, rubbing and loose pieces before testing a taller stack. An adult should operate the clips.</p>
+<section id="sample">
+<small>One joint · Adult fit test</small>
+<h2>Print the latch prototype</h2>
+<p>Try two clips on the same rim. The plate includes the rim, lid and both clips. Supply a straight 60 mm piece of 1.75 mm filament for the removable pin.</p>
+<div class="downloads"><a href="latch-test.3mf" download>Download Bambu project ↓</a><a href="latch-test.zip" download>Project, STLs and instructions ↓</a></div>
+<p class="note">X1 Carbon · PLA · 0.4 mm nozzle · 0.20 mm layers · 49 min 36 s · 20.28 g estimated</p>
+<div class="directions">
+<svg viewBox="0 0 335 245" role="img" aria-label="Front view of the test joint. Pin passes through both ears and the clip. One groove identifies light and two identify firm.">
+<rect width="335" height="245" rx="14" fill="#f4f2ea"/>
+<g stroke="#194f4a" stroke-width="1.4" stroke-linejoin="round">
+<rect x="36" y="48" width="264" height="20" rx="3" fill="#286b66"/>
+<rect x="36" y="68" width="264" height="48" rx="3" fill="#99d2bc"/>
+<rect x="66" y="75" width="24" height="41" fill="#498e83"/>
+<rect x="246" y="75" width="24" height="41" fill="#498e83"/>
+<rect x="92" y="51" width="152" height="42" rx="5" fill="#fd8b3e"/>
+<path fill="#c66027" stroke="none" d="M124 59h88v12h-88zM102 58h5v14h-5zM115 58h5v14h-5z"/>
+<path stroke="#153d38" stroke-dasharray="4 3" d="M66 85H270"/>
+<path stroke-width="4" d="M48 85H66 M270 85H288"/>
+<path fill="none" d="M108 49V34H65 M216 93V131H240 M288 85H315V36"/>
+</g>
+<g font-family="system-ui" fill="#163c3c" font-size="12" font-weight="600">
+<text x="25" y="27">Two grooves</text><text x="211" y="27">Filament pin</text>
+<text x="243" y="135">Clip</text><text x="38" y="161">Light</text><text x="192" y="161">Firm</text>
+<text x="38" y="225">One groove</text><text x="192" y="225">Two grooves</text>
+</g>
+<path fill="#fd8b3e" stroke="#884321" d="M36 171h104v34H36zM190 171h104v34H190z"/>
+<path fill="#ae4c20" d="M48 177h4v12h-4zM198 177h4v12h-4zM206 177h4v12h-4zM58 177h60v12H58zM212 177h60v12h-60z"/>
+</svg>
+<ol>
+<li>Remove the brims. Clear the slot behind the flexible strip on the rim.</li>
+<li>Start with the <b>firm clip</b>. Face the thumb recess out and the hook in. Align the thicker end of the barrel with the free end of the strip. Slide the filament through both ears and the barrel.</li>
+<li>Swing the clip open, seat the lid on the keys and close the hook over the ledge. Try lifting the lid gently at the clip with the rim on the table.</li>
+<li>Pull out the pin and compare the light clip. Check for binding, cracking or unintended release over ten cycles.</li>
+</ol>
+</div>
+<p class="note"><b>Bench sample only.</b> The pin is loose. Keep all parts away from children. The illustration uses contrasting colours for clarity. The plate prints in one colour. Physical fit and retention are untested.</p>
+</section>
 </main>
 <img id="art" src="../challenge/guide.png" alt="">
 <script>
