@@ -1,0 +1,59 @@
+baby-teeth/books/hinge.html
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 1-13
+baby-teeth/books/index.html
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 1-13
+baby-teeth/books/twist.html
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 1-13
+baby-teeth/books/README.md
+  s_26b1a5c7f60db3::t_739b5581fdcf50 16
+  s_26b1a5c7f60db3::t_6c1e1cfe42388c 1-15,17-20
+baby-teeth/gallery.js
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 57
+baby-teeth/books/swing.html
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 1-13
+baby-teeth/books/motion.js
+  s_26b1a5c7f60db3::t_867b6ccdf5e2cd 1-89,91-109
+  s_26b1a5c7f60db3::t_ac628d2c6827a1 90
+baby-teeth/books/books.js
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 1-12,14-48,50-118
+  s_26b1a5c7f60db3::t_cbb817d6e35bcd 13,49
+index.html
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 4
+baby-teeth/books/slide.html
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 1-13
+baby-teeth/books/generate.py
+  s_26b1a5c7f60db3::t_28bf2de536356d 1-62,64-214
+  s_26b1a5c7f60db3::t_93b8440a848845 63
+baby-teeth/books/motion.bundle.js
+  s_26b1a5c7f60db3::t_739b5581fdcf50 93,96,581,598,1856
+  s_26b1a5c7f60db3::t_867b6ccdf5e2cd 1-92,94-95,97-580,582-597,599-1855,1857-3831,3833-3842
+  s_26b1a5c7f60db3::t_7e0d758dd40c3b 3832
+baby-teeth/books/LICENSES.txt
+  s_26b1a5c7f60db3::t_867b6ccdf5e2cd 1-42
+baby-teeth/build.py
+  s_26b1a5c7f60db3::t_0a01b63e6f2ceb 269-283
+baby-teeth/books/books.css
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 1-19
+baby-teeth/books/band.html
+  s_26b1a5c7f60db3::t_b8e1eddb7f8c8f 1-13
+baby-teeth/books/mass.js
+  s_26b1a5c7f60db3::t_14db6ae6e0cad3 1-22
+baby-teeth/books/verify.py
+  s_26b1a5c7f60db3::t_05099df61ceb83 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d5ef0955db052102de875c1a421dcf336326835f",
+  "prompts": {},
+  "sessions": {
+    "s_26b1a5c7f60db3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ad6b-27b3-72e2-be10-e4b0c08f8c26",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
