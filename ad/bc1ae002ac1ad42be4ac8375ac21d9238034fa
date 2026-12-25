@@ -1,0 +1,41 @@
+baby-teeth/dial.html
+  s_26b1a5c7f60db3::t_742ecdc7ff6998 1-11
+baby-teeth/verify.py
+  s_26b1a5c7f60db3::t_20d05eb00bb83f 1-43
+baby-teeth/cabinet.html
+  s_26b1a5c7f60db3::t_742ecdc7ff6998 1-11
+baby-teeth/gallery.js
+  s_26b1a5c7f60db3::t_2dfcf347bf3de1 17,21,60
+  s_26b1a5c7f60db3::t_742ecdc7ff6998 1,3-16,18-20,22-24,26-59,61-119
+  s_26b1a5c7f60db3::t_675f794b5a27eb 2,25
+baby-teeth/smile.html
+  s_26b1a5c7f60db3::t_742ecdc7ff6998 1-11
+baby-teeth/index.html
+  s_26b1a5c7f60db3::t_742ecdc7ff6998 1-11
+baby-teeth/style.css
+  s_26b1a5c7f60db3::t_675f794b5a27eb 1-70
+baby-teeth/library.html
+  s_26b1a5c7f60db3::t_742ecdc7ff6998 1-11
+index.html
+  s_26b1a5c7f60db3::t_675f794b5a27eb 4
+baby-teeth/flower.html
+  s_26b1a5c7f60db3::t_742ecdc7ff6998 1-11
+baby-teeth/build.py
+  s_26b1a5c7f60db3::t_167ece684e1bb7 1-282
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "adbc1ae002ac1ad42be4ac8375ac21d9238034fa",
+  "prompts": {},
+  "sessions": {
+    "s_26b1a5c7f60db3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ad6b-27b3-72e2-be10-e4b0c08f8c26",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
