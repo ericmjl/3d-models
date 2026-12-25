@@ -16,7 +16,7 @@ const mass = {
     "shelf": 50.3
   },
   "twist": {
-    "book": 60.9,
+    "book": 61.0,
     "shelf": 50.3
   }
 }

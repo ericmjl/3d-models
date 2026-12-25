@@ -24,11 +24,11 @@ const books=[
  risk:'The lid has no catch. Check the screw periodically because repeated turns may loosen it.',
  make:'The well is 17 mm across and 14 mm deep. An adult should tap the 2.5 mm pilot to M3 and fit an M3 × 10 mm low-head screw. The recess is 6.8 mm wide and 2 mm deep. Choose a head that fits inside it. Tighten just enough for smooth movement with light resistance.'},
  {id:'twist',name:'Quarter turn',extra:'No hardware',
- pitch:'Two tabs keep the cap from lifting straight out.',
- hold:'The tabs pass through slots, then turn under a ledge. The groove on top shows which way the tabs point.',
- use:'To close, point the groove front to back, lower the cap fully and turn it a quarter turn counterclockwise as seen from above. The groove should run parallel to the spine edge. Turn clockwise to open, then lift.',
- risk:'The tabs block lifting, but there is no click or detent to stop reverse rotation. Test one book before making a set.',
- make:'The opening is 17 mm across with 16 mm clear below the tabs. Print the cap upside down as supplied. Check the small overhangs under the tabs and ledge. Clear any stray filament, then test by hand without a tooth. If it binds, stop rather than forcing the tabs.'}
+ pitch:'One dated book per tooth. Five books per shelf.',
+ hold:'Two tabs turn under a ledge and drop into shallow pockets. The pockets resist turning while the book stands upright.',
+ use:'To open, lift the cap about 1 mm and turn clockwise a quarter turn. Lift it out when the groove points front to back.',
+ risk:'To close, line up the tabs with the slots. Lower the cap without pressing, turn it counterclockwise until the groove runs across the book, then let it settle.',
+ make:'The well is 17 mm across with 14.4 mm clear below the tabs. Keep the book upright. The tabs are held in their pockets by gravity.'}
 ]
 const main=document.querySelector('main')
 function buttons(options,active,kind){
@@ -37,17 +37,18 @@ function buttons(options,active,kind){
 function labels(){
  const symbol=hearts?'M0 3.3C-8 -2 -2 -5 0 -2.3C2 -5 8 -2 0 3.3Z':'M0 -3.6 1 -1.2 3.6 -1.2 1.6 .6 2 3 0 1.8 -2 3 -1.6 .6 -3.6 -1.2 -1 -1.2Z'
  let sheet=''
- for(let i=0;i<5;i++){
-  let x=6+i*30
-  sheet+=`<rect x="${x}" y="4" width="${original?15:16}" height="${original?31:33}" rx="1"/><path transform="translate(${x+8} 10)" stroke="none" fill="#121215" d="${symbol}"/>`
+ for(let i=0;i<(finalBook?20:5);i++){
+  let x=6+(i%5)*30,y=Math.floor(i/5)*40
+  sheet+=`<rect x="${x}" y="${4+y}" width="${original?15:16}" height="${original?31:33}" rx="1"/><path transform="translate(${x+8} ${10+y})" stroke="none" fill="#121215" d="${symbol}"/>`
   if(item.id==='hinge')sheet+=`<rect x="${4+i*32}" y="44" width="31" height="42" rx="2"/><rect x="${5+i%3*51}" y="${94+17*Math.floor(i/3)}" width="38" height="14"/>`
   if(item.id==='slide')sheet+=`<rect x="5" y="${45+i*10}" width="54" height="3"/>`
  }
  return `<h2>Little library · ${item.name}</h2><p>Print at 100% on adhesive paper. Write dates lengthwise under each symbol.</p>
- <svg width="165mm" height="145mm" viewBox="0 0 165 145" stroke="#888" stroke-width=".22" fill="none">${sheet}<path d="M5 134v4m0-2h50m0-2v4" stroke="black"/><text x="24" y="143" font-size="3" fill="black" stroke="none">50 mm</text></svg>`
+ <svg width="165mm" height="175mm" viewBox="0 0 165 175" stroke="#888" stroke-width=".22" fill="none">${sheet}<path d="M5 164v4m0-2h50m0-2v4" stroke="black"/><text x="24" y="173" font-size="3" fill="black" stroke="none">50 mm</text></svg>`
 }
 const key=document.body.dataset.page
 const original=key==='original'
+const finalBook=key==='twist'
 const prefix=original?'books/':''
 const item=original?{
  id:'original',name:'Original book',extra:'Tape',
@@ -68,6 +69,18 @@ function link(path,content,extra=''){
 function canvas(id,title){
  return `<div class="scene"><canvas data-book="${id}" tabindex="0" aria-label="${title}. Drag or use arrow keys to rotate."></canvas><button class="reset" aria-label="Reset ${title} angle" title="Reset angle">↺</button></div>`
 }
+function printFiles(){
+ const rows=estimates.map((p,i)=>`<tr><td>${['Fit test · black','5 books and shelf · black','5 caps · white'][i]}</td><td>${p.time}</td><td>${p.grams.toFixed(2)} g</td></tr>`).join('')
+ return `<section class="build" id="fit">
+ <div><small>BEFORE THE FULL SET</small><h2>Test the cap first</h2>
+ <p>Print the short test piece and its cap together. The piece reproduces the top 11 mm of the book and has an open bottom. Keep it empty.</p>
+ <p>Seat the cap and check that it resists a gentle turn and a straight pull. Lift it slightly, turn and remove it. Repeat five times. If it binds, check the slots and tabs for stray filament before printing the set.</p>
+ <a class="sample" href="quarter-turn-test.3mf" download>Download fit test · 3MF ↓</a></div>
+ <div><small>BAMBU LAB X1 CARBON</small><h2>Two plates per shelf</h2>
+ <table><thead><tr><th>Print</th><th>Time</th><th>PLA</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="trade">Sliced at 0.20 mm with a 0.4 mm nozzle, Bambu PLA Basic, textured PEI, three walls, 12% infill and no supports. The fit test is separate. To reverse the colors, swap the filament assignments in Bambu Studio.</p>
+ <p class="trade">The shelf measures 131 × 48 × 59 mm. Print four sets in total for 20 teeth. Print the 16 × 33 mm date labels at 100% on sticker paper. Check the 50 mm line and write the dates lengthwise.</p></div></section>`
+}
 function show(){
  const nav='<header>'+link(prefix+'index.html','<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="7" height="24" rx="1"/><rect x="10" y="4" width="7" height="24" rx="1"/><path d="M2 9h15M2 23h15M18 6l6 -2 6 22 -6 2z"/></svg>Little library')+link(original?'index.html':item?'index.html':'../library.html','↖ &nbsp;'+(original?'Baby teeth':item?'All five':'Original book'))+'</header>'
  const styles='<div class="styles">'+buttons(['<i></i>Black book','<i></i>White book'],+inverse,'body')+buttons(['★ Stars','♥ Hearts'],+hearts,'theme')+'</div>'
@@ -80,11 +93,11 @@ function show(){
  const controls='<div class="tools"><button data-end="0">Closed</button><input type="range" id="travel" min="0" max="100" value="100" aria-label="Open lid"><button data-end="100">Open</button></div>'
  if(!item){
   main.innerHTML=nav+`<section class="intro"><div><small>ONE TOOTH PER BOOK</small><h1>Five ways to close a book</h1></div>${styles}</section>
-   <div class="bar"><p>${instructions}</p>${controls}</div>
+   <div class="bar"><p>${link('twist.html','<strong>Final design · Quarter turn ↗</strong>')}<br>${instructions}</p>${controls}</div>
    <section class="gallery">${cards}<section>${canvas('mixed','Mixed shelf')}<span>One shelf, five dates</span><p>All five designs fit together. Four shelves hold 20 teeth.</p></section></section>`
  }else{
   const b=item,m=mass[key]
-  const estimates=original?'A full set of five books and a shelf would weigh about 258 g in solid PLA.':`In solid PLA, each book with cover would weigh about ${m.book} g and the shelf ${m.shelf} g.`
+  const solidEstimate=original?'A full set of five books and a shelf would weigh about 258 g in solid PLA.':`In solid PLA, each book with cover would weigh about ${m.book} g and the shelf ${m.shelf} g.`
   main.innerHTML=nav+`<article><figure>
   ${buttons(['One book','Full shelf'],0,'mode')}
   ${canvas(key,b.name)}
@@ -92,17 +105,23 @@ function show(){
   <div class="tools"><label id="ghost"><input type="checkbox" id="inside"> See inside</label>
   <label><input type="checkbox" id="plain"> Printed parts only</label></div>
   <p class="hint">${instructions}</p></figure>
-  <section class="copy"><small>${original?'FIRST EDITION':'BOOK 0'+(books.indexOf(b)+1)+' / 05'}</small><h1>${b.name}</h1>
+  <section class="copy"><small>${finalBook?'LITTLE LIBRARY · FINAL DESIGN':original?'FIRST EDITION':'BOOK 0'+(books.indexOf(b)+1)+' / 05'}</small><h1>${b.name}</h1>
   <p class="lead">${b.pitch}</p>${styles}
   <dl><div><dt>Book size</dt><dd>${original?'21 × 38 × 53':'24 × 42 × 56'} mm</dd></div><div><dt>Needs</dt><dd>${b.extra}</dd></div></dl>
-  <p><strong>What holds it shut?</strong> ${b.hold}</p><p>${b.use}</p><p class="trade">${b.risk}</p>
+  <p>${b.hold}</p><p>${b.use}</p><p class="trade">${b.risk}</p>
   ${original?link('books/index.html','<strong>Compare the five new closures →</strong>'):''}
+  ${finalBook?'<div class="project"><a download href="quarter-turn.3mf">Download five-book set · 3MF ↓</a><a href="#fit" id="jump">Fit test and estimates ↓</a></div>':''}
   <div class="actions"><button data-kind="print">Print date labels</button><a download href="${original?'library-stars':key}.zip">STL files ↓</a></div>
-  <details><summary>Assembly, labels and print estimates</summary><p>${b.make}</p>
+  ${finalBook?`<p class="trade">${b.make}</p>`:`<details><summary>Assembly, labels and print estimates</summary><p>${b.make}</p>
   <p>Print the ${original?'15 × 31':'16 × 33'} mm stickers at 100% and check the 50 mm line. Write each date below the symbol and center the sticker on the spine. The tooth, sticker, fasteners and hardware are separate from the printed parts.</p>
   <p>Print five matching books and covers plus one ${original?'original shelf (114 × 44 × 55 mm with books)':'131 × 48 × 59 mm shelf'}. Use the same filament for the shelf and bodies, then the opposite color for the covers.</p>
-  <p>${estimates} This assumes 1.24 g/cm³. Slice for the actual infill, filament and time. Both themes use the same parts.</p></details></section></article>
+  <p>${solidEstimate} This assumes 1.24 g/cm³. Slice for the actual infill, filament and time. Both themes use the same parts.</p></details>`}</section></article>
+  ${finalBook?printFiles():''}
   <nav>${cards}</nav>`
+ }
+ if(finalBook)document.querySelector('#jump').onclick=e=>{
+  e.preventDefault()
+  document.querySelector('#fit').scrollIntoView()
  }
  refresh()
  document.querySelectorAll('canvas').forEach(async el=>{
@@ -129,7 +148,7 @@ function step(){
   slide:'Support the lid as it slides off the rails.',
   hinge:'The cover folds back along the taped spine.',
   swing:'The screw keeps the pivot attached.',
-  twist:travel<50?'Turn clockwise to line up the tabs.':travel<75?'Lift the tabs through the slots.':'Turn a quarter turn left after reseating the cap.'
+  twist:travel<10?'Lift about 1 mm to free the tabs.':travel<60?'Turn clockwise a quarter turn.':travel<80?'Lift through the two slots.':'Slide toward Closed to see the tabs seat.'
  }[key]
 }
 function refresh(){

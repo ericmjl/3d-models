@@ -8,6 +8,29 @@ from urllib.parse import urlsplit
 from zipfile import ZipFile
 from io import BytesIO
 import trimesh
+import numpy as np
+from xml.etree import ElementTree as xml
+
+# Cross-check the packaged Bambu objects against the same mesh files the viewer uses.
+with ZipFile("twist.zip") as archive:
+    meshes={k:trimesh.load_mesh(BytesIO(archive.read("1x-"+k+".stl")),file_type="stl") for k in ["book","cover","shelf"]}
+for filename,keys in [("quarter-turn.3mf",["shelf"]+["book"]*5+["cover"]*5),
+                      ("quarter-turn-test.3mf",["collar","cover"])]:
+    with ZipFile(filename) as archive:
+        model=xml.fromstring(archive.read("3D/3dmodel.model"))
+        objects=model.findall(".//{*}object")
+        assert len(objects)==len(keys)
+        for obj,key in zip(objects,keys):
+            vertices=np.array([[float(v.get(c)) for c in "xyz"] for v in obj.findall(".//{*}vertex")])
+            faces=np.array([[int(f.get(c)) for c in ["v1","v2","v3"]] for f in obj.findall(".//{*}triangle")])
+            if key=="collar":
+                ring=trimesh.Trimesh(vertices,faces)
+                assert ring.is_volume and np.allclose(ring.extents,[24,42,11])
+            else:
+                source=meshes[key]
+                assert np.allclose(vertices,source.vertices-source.bounds.mean(0))
+                assert np.array_equal(faces,source.faces)
+
 for archive in Path(".").glob("*.zip"):
     with ZipFile(archive) as parts:
         assert set(parts.namelist())=={"1x-book.stl","1x-cover.stl","1x-shelf.stl"}
@@ -41,6 +64,10 @@ with sync_playwright() as p:
             canvas=page.locator("canvas").first
             def snapshot():
                 return canvas.screenshot()
+            if f.stem=="twist":
+                assert page.locator("aside rect").count()==20
+                assert page.locator("a[download]").count()==3
+                assert page.locator("table tbody tr").count()==3
             opened=snapshot()
             page.locator('[data-end="0"]').click()
             closed=snapshot()

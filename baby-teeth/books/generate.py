@@ -5,6 +5,8 @@
 """Run uv run generate.py from baby-teeth/books. Pass 'check' to skip rendering."""
 import sys
 from pathlib import Path
+from io import BytesIO
+from math import pi
 from zipfile import ZipFile, ZIP_DEFLATED
 import json
 import numpy as np
@@ -56,20 +58,25 @@ def buildParts(key):
         body-=slab(circle(1.25),14,40).translate((0,14,0))
         cap=slab(outline,4,52)-(slab(circle(1.7),6,51)+slab(circle(3.4),3,54)).translate((0,14,0))
     if key=='twist':
-        # Two opposed tabs slide down the slots, then under the shoulders.
-        # Stops leave enough space for the rectangular tab corners.
-        slot=box(4.2,20.6,.45)
-        chamber=circle(10.35)
-        for angle in [20,200]:
-            stop=box(2.8,1.6).translate((9.7,0)).rotate(angle)
-            chamber-=stop
-        body-=slab(circle(8.5),24,31)+slab(slot,7,47)+slab(chamber,2.9,46.6)
-        cap=slab(circle(10.9),4,52)
-        cap+=slab(circle(8.12)-circle(6.2),5,47)
-        cap+=slab(box(3.3,19.8,.4)-circle(6.2),2,47)
-        cap-=slab(box(2.4,14,.9),1.8,54.6)
-        # Set the assembly to the locked position.
-        cap=cap.rotate((0,0,90))
+        # Lift 1.1 mm, then turn 90 degrees clockwise to clear the shoulders.
+        # The sloping ceiling and tab backs print at 45 degrees.
+        stop=M()
+        for angle in [18.5,198.5]:
+            stop+=slab(box(3,1.6),6,45).translate((9.65,0,0)).rotate((0,0,angle))
+        track=slab(circle(10.35),2,46)
+        track+=M.cylinder(2,10.35,8.35,96).translate((0,0,48))
+        pocket=slab(box(20.6,4.8,.45),1.4,45)
+        slots=slab(box(4.2,20.6,.45),8,46)
+        body-=slab(circle(8.5),24,31)+slots+((track+pocket)-stop)
+        grip=circle(10.9)
+        for i in range(24):
+            grip-=circle(.92).translate(studio.polar(11.42,i*pi/12))
+        cap=slab(grip,4,52)
+        cap+=slab(circle(8.12)-circle(6.2),6.6,45.4)
+        tabs=slab(box(19.8,3.3,.4)-circle(6.2),3.4,45.4)
+        slope=M.cylinder(3.6,11.4,7.8,96).translate((0,0,45.4))
+        cap+=tabs ^ slope
+        cap-=slab(box(14,2.4,.9),1.8,54.6)
     return body,cap,turn
 
 def motion(key,cap,t):
@@ -81,7 +88,9 @@ def motion(key,cap,t):
         return cap.translate((21.35,0,-21)).rotate((0,-180*t,0)).translate((-21.35,0,21))
     if key=='swing':
         return cap.translate((0,-14,0)).rotate((0,0,100*t)).translate((0,14,0))
-    return cap.rotate((0,0,-min(t*2,1)*90)).translate((max(0,t-.75)*102,0,max(0,min(.25,t-.5))*32))
+    angle=-90*min(1,max(0,(t-.1)/.5))
+    lift=min(1,t*10)*1.1+min(1,max(0,(t-.6)/.2))*7
+    return cap.rotate((0,0,angle)).translate((max(0,t-.8)*127.5,0,lift))
 
 def upright(part):
     return part.rotate((90,0,90)).translate((-12,0,28))
@@ -96,14 +105,30 @@ def validate(key,body,cap):
     for x in [-50,-25,0,25,50]:
         assert abs((shelf ^ book.translate((x,0,3))).volume())<1e-5
     if key=='twist':
-        assert (body ^ cap.translate((0,0,1))).volume()>1
+        # Direct withdrawal, either direction from the seat and overshoot
+        # past the closing stop must all encounter solid material.
+        for tilt,rise in [(0,3),(-10,0),(10,0),(8,1.1)]:
+            blocked=cap.rotate((0,0,tilt)).translate((0,0,rise))
+            assert (body ^ blocked).volume()>.05,(tilt,rise)
+        for height in [.6,.9,1.3]:
+            for angle in range(0,91,3):
+                moved=cap.rotate((0,0,-angle)).translate((0,0,height))
+                assert (body ^ moved).volume()<.00001,(height,angle)
     print(key,'motion OK',flush=True)
 
 def export(key,body,cap,turn):
-    with ZipFile(key+'.zip','w',ZIP_DEFLATED) as archive:
+    target=Path(key+'.zip')
+    buffer=BytesIO()
+    with ZipFile(buffer,'w',ZIP_DEFLATED) as archive:
         studio.archive=archive
         w=studio.part('book',body)+studio.part('cover',cap,turn=turn)
         s=studio.part('shelf',shelf)
+    # Ignore timestamps when deciding whether a download changed.
+    def contents(source):
+        with ZipFile(source) as z:
+            return {name:z.read(name) for name in z.namelist()}
+    if not target.exists() or contents(target)!=contents(buffer):
+        target.write_bytes(buffer.getvalue())
     return {'book':round(w,1),'shelf':round(s,1)}
 
 def front(shape,y,z,color,x=0):

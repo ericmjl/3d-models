@@ -23,7 +23,7 @@ function loadParts(key){
    return geo
   }
   return {book:piece(original?'5x-volume':'1x-book'),
-   cover:piece(original?'5x-cap':'1x-cover',{original:44,band:48,slide:51,hinge:21,swing:52,twist:47}[key],['band','twist','original'].includes(key)),
+   cover:piece(original?'5x-cap':'1x-cover',{original:44,band:48,slide:51,hinge:21,swing:52,twist:45.4}[key],['band','twist','original'].includes(key)),
    shelf:piece('1x-shelf')}
  })())
  return cache.get(key)
@@ -167,8 +167,9 @@ function makeBook(parts,key,index){
    lid.position.set(14*Math.sin(a),14*(1-Math.cos(a)),0)
   }
   if(key==='twist'){
-   lid.rotation.z=-Math.min(t*2,1)*Math.PI/2
-   lid.position.set(Math.max(0,t-.75)*102,0,Math.max(0,Math.min(.25,t-.5))*32)
+   lid.rotation.z=-Math.max(0,Math.min(1,(t-.1)/.5))*Math.PI/2
+   const lift=1.1*Math.min(1,t*10)+7*Math.max(0,Math.min(1,(t-.6)/.2))
+   lid.position.set(Math.max(0,t-.8)*127.5,0,lift)
   }
  }
  return {group,finish,move}

@@ -36,3 +36,14 @@ nav a[aria-current]{text-decoration:underline;text-underline-offset:5px}
  .gallery{grid-template-columns:1fr}.styles{gap:7px}
  .intro{gap:6px}.tools{gap:6px}.tools label{gap:4px}
 }
+.project,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.project a,.sample{font:600 14px system-ui}
+.project a:first-child,.sample{display:inline-block;padding:12px 17px;color:#fff;background:#202023;border-radius:26px}
+.project a:first-child:hover,.sample:hover{background:#434344}
+.project+.actions button{background:none;color:inherit;border:1px solid #adb6b8}
+.build{display:grid;grid-template-columns:1fr 1fr;gap:7%;border-top:1px solid #ddd8cd;padding:32px 0}
+.build h2{font:36px/1.1 Georgia;letter-spacing:-.035em;margin:9px 0 20px}
+.build table{font-size:14px;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.build th,.build td{text-align:right;padding:10px 0;border-bottom:1px solid #ddd8cd}
+.build th:first-child,.build td:first-child{text-align:left}
+@media(max-width:740px){.build{display:block}.build>div+div{margin-top:32px}.build table{font-size:13px}}
