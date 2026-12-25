@@ -266,17 +266,18 @@ def cabinet():
 
 paper='fff5d9'
 date='6/12/26'
-Path('work').mkdir(exist_ok=True)
-for index,design in enumerate([flower,smile,library,dial,cabinet],1):
-    if sys.argv[1:] and str(index) not in sys.argv[1:]:
-        continue
-    for girl in [False,True]:
-        palette=['ec8490','ffb797','f3cb56','a9cac3','bc93d4'] if girl else ['78c8bf','6c9ac4','ffbd52','ee7355','73c2d4']
-        primary,light,accent=('914e82','ff9caa','dd436e') if girl else ('235277','5bc5c1','fb913a')
-        name=design.__name__+('-hearts' if girl else '-stars')
-        for opened in [True,False]:
-            init()
-            with zipfile.ZipFile(name+'.zip','w',zipfile.ZIP_DEFLATED) as archive:
-                weight,az,el=design()
-            print(name,round(weight),flush=True)
-            render(name+('-open' if opened else '-closed')+'.webp',az,el)
+if __name__=="__main__":
+    Path('work').mkdir(exist_ok=True)
+    for index,design in enumerate([flower,smile,library,dial,cabinet],1):
+        if sys.argv[1:] and str(index) not in sys.argv[1:]:
+            continue
+        for girl in [False,True]:
+            palette=['ec8490','ffb797','f3cb56','a9cac3','bc93d4'] if girl else ['78c8bf','6c9ac4','ffbd52','ee7355','73c2d4']
+            primary,light,accent=('914e82','ff9caa','dd436e') if girl else ('235277','5bc5c1','fb913a')
+            name=design.__name__+('-hearts' if girl else '-stars')
+            for opened in [True,False]:
+                init()
+                with zipfile.ZipFile(name+'.zip','w',zipfile.ZIP_DEFLATED) as archive:
+                    weight,az,el=design()
+                print(name,round(weight),flush=True)
+                render(name+('-open' if opened else '-closed')+'.webp',az,el)

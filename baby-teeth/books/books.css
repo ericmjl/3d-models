@@ -1,0 +1,19 @@
+.summary{max-width:67ch;font-size:18px;margin:0 0 36px}
+.gallery span{font-size:25px}
+figure .switch{position:static;transform:none;margin:14px auto;background:#edeae1}
+figure button{padding:9px 16px}
+.inspect{background:#e8e6e0;border-radius:18px;padding:12px;text-align:center}
+canvas{display:block;width:100%;aspect-ratio:1.36;touch-action:none;cursor:grab}
+.tools,.tools label{display:flex;align-items:center;justify-content:center;gap:10px}
+.tools{flex-wrap:wrap}
+.tools label,.tools button,.inspect p{font-size:14px}
+.tools button{background:#fff9}
+.tools label:first-child{width:100%}
+.tools input{accent-color:#21566c}
+input[type=range]{width:65%}
+.inspect p{margin:6px 0}
+.inspect p:last-child{font-size:12px;color:#435661}
+#step{font-weight:600}
+nav span{font-size:18px}
+@media(max-width:1050px){article{grid-template-columns:1.2fr 1fr;gap:3%}figure button{padding:9px 11px}}
+@media(max-width:740px){nav span{font-size:14px}.gallery span{font-size:21px}figure button{padding:9px 10px}header a:last-child{font-size:12px}article{gap:8px}dl{gap:15px}dd{font-size:13px}}

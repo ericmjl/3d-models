@@ -54,6 +54,7 @@ function show(){
  <section class="copy"><small>DESIGN &nbsp; 0${i+1} / 05</small>
  <h1>${d.title}</h1><p class="lead">${d.note}</p>${style}
  <dl><div><dt>Holds</dt><dd>${capacity(d)}</dd></div><div><dt>Closed size</dt><dd>${dim} mm</dd></div></dl>
+ ${d.id==="library"?`<p><a href="books/index.html${hash}"><strong>Explore five new lids in 3D →</strong></a></p>`:""}
  <p>${d.how}</p><p class="trade">${d.trade}</p>
  <div class="actions"><button data-kind="print">Print date labels</button><a download href="${d.id}-${theme}.zip">STL files ↓</a></div>
  <details><summary>Prototype notes · ${d.parts} printed parts</summary><p>${d.build}</p>
