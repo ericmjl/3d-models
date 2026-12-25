@@ -22,16 +22,17 @@ function loadParts(key){
    geo.translate(0,0,base-geo.boundingBox.min.z)
    return geo
   }
+  if(key==="twist-hearts")return piece("1x-book")
   return {book:piece(original?'5x-volume':'1x-book'),
    cover:piece(original?'5x-cap':'1x-cover',{original:44,band:48,slide:51,hinge:21,swing:52,twist:45.4}[key],['band','twist','original'].includes(key)),
    shelf:piece('1x-shelf')}
  })())
  return cache.get(key)
 }
-function label(heart,date,note){
+function label(heart,date,note,large){
  const surface=document.createElement('canvas')
  surface.width=384
- surface.height=note?520:792
+ surface.height=large?749:note?520:792
  const ctx=surface.getContext('2d')
  ctx.fillStyle='#fffef9'
  ctx.beginPath()
@@ -46,15 +47,23 @@ function label(heart,date,note){
  ctx.textBaseline='middle'
  ctx.textAlign='center'
  ctx.font='bold 136px Georgia,serif'
- ctx.fillText(heart?'♥':'★',192,135)
+ if(large){
+  ctx.save()
+  ctx.translate(192,180)
+  ctx.scale(10.3,-10.3)
+  ctx.beginPath()
+  for(const [x,y] of window.coverShapes[+heart])ctx.lineTo(x,y)
+  ctx.fill()
+  ctx.restore()
+ }else ctx.fillText(heart?'♥':'★',192,135)
  if(note){
   ctx.font='italic 49px Georgia,serif'
   ctx.fillText('My tooth',192,255)
   ctx.fillText(date,192,348)
  }else{
-  ctx.translate(192,481)
+  ctx.translate(192,large?531:481)
   ctx.rotate(-Math.PI/2)
-  ctx.font='italic 116px Georgia,serif'
+  ctx.font=large?'italic 98px Georgia,serif':'italic 116px Georgia,serif'
   ctx.fillText(date,0,0)
  }
  const map=new T.CanvasTexture(surface)
@@ -80,6 +89,28 @@ function makeBook(parts,key,index){
  const accessories=new T.Group()
  group.add(accessories)
  const stickers=[]
+ const decorated=key==='twist'
+ const decals=[]
+ const outlines=[]
+ if(decorated){
+  for(const geometry of [parts.book,parts.hearts]){
+   const line=new T.LineSegments(new T.EdgesGeometry(geometry,32),new T.LineBasicMaterial({transparent:true,opacity:.2}))
+   body.add(line)
+   outlines.push(line)
+  }
+  for(const polygon of window.coverShapes){
+   const shape=new T.Shape(polygon.map(([x,y])=>new T.Vector2(x,y)))
+   const geometry=new T.ShapeGeometry(shape)
+   const pair=new T.Group()
+   accessories.add(pair)
+   for(const side of [-1,1]){
+    const decal=attach(pair,geometry,solid(white),side*11.28,0,23)
+    decal.rotation.set(Math.PI/2,0,side*Math.PI/2,'ZYX')
+    decal.castShadow=false
+   }
+   decals.push(pair)
+  }
+ }
  function sticker(parent,width,height,x,y,z,note=false){
   const mat=new T.MeshStandardMaterial({alphaTest:.45,roughness:.85})
   const plane=attach(parent,new T.PlaneGeometry(width,height),mat,x,y,z)
@@ -90,6 +121,8 @@ function makeBook(parts,key,index){
  if(hinge){
   sticker(accessories,16,33,-21.06,0,10.5).rotation.y=-Math.PI/2
   sticker(lid,31,42,0,0,20.93,true).rotation.y=Math.PI
+ }else if(decorated){
+  sticker(accessories,20,39,0,-21.06,30.5).rotation.x=Math.PI/2
  }else{
   sticker(accessories,original?15:16,original?31:33,0,original?-19.06:-21.06,28).rotation.x=Math.PI/2
  }
@@ -137,10 +170,21 @@ function makeBook(parts,key,index){
   lid.material.color.set(inverse?black:white)
   accent.color.set(key==='hinge'?(inverse?white:black):(inverse?black:white))
   accessories.visible=!plain
+  if(decorated){
+   body.geometry=heart?parts.hearts:parts.book
+   outlines.forEach((line,i)=>{
+    line.visible=plain&&i===+heart
+    line.material.color.set(inverse?black:white)
+   })
+   decals.forEach((pair,i)=>{
+    pair.visible=i===+heart&&!ghost
+    pair.children.forEach(d=>d.material.color.set(inverse?black:0xfffef9))
+   })
+  }
   if(lastHeart!==heart){
    for(const {mat,note} of stickers){
     mat.map?.dispose()
-    mat.map=label(heart,dates[index],note)
+    mat.map=label(heart,dates[index],note,decorated)
     mat.needsUpdate=true
    }
    lastHeart=heart
@@ -179,6 +223,7 @@ window.inspectBook=async function(canvas,key,options){
  const mixed=key==='mixed'
  const keys=mixed?['band','slide','hinge','swing','twist']:Array(5).fill(key)
  const parts=await Promise.all(keys.map(loadParts))
+ if(keys.includes('twist'))parts[keys.indexOf('twist')].hearts=await loadParts('twist-hearts')
  const scene=new T.Scene()
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
  renderer.setPixelRatio(Math.min(2,devicePixelRatio))
@@ -256,6 +301,7 @@ window.inspectBook=async function(canvas,key,options){
   const center=shelfMode?[0,0,29]:key==='hinge'?[-18,0,19]:[key==='band'?12:7,0,32]
   controls.target.set(...center)
   if(shelfMode)camera.position.set(56,-180,117)
+  else if(key==='twist')camera.position.set(160,-131,124)
   else if(key==='hinge')camera.position.set(28,-115,165)
   else camera.position.set(key==='swing'||key==='slide'?-72:68,-153,204)
   camera.zoom=1

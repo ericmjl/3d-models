@@ -217,9 +217,28 @@ def draw(i,view,slug):
         book(key,i,view=='open',key=='hinge')
         studio.render(slug+'-'+view+'.webp',-20 if key in ['swing','slide'] else 19,56 if key!='hinge' else 52)
 
+def decorate(parts,heart):
+    # Relief ends below the top 11 mm used by the shared fit test.
+    body,cap,turn=parts
+    studio.girl=heart
+    emblem=mark(15.5).offset(-.55).offset(.55,quality=32)
+    assert emblem.bounds()[3]+23<41
+    for side in [-1,1]:
+        cut=emblem.extrude(1.2,scale_top=(1.13,1.13)).translate((0,0,11.2)).rotate((90,0,90*side))
+        body-=cut.translate((0,0,23))
+    # The same inset polygon drives the viewer and paper cutting guide.
+    shape=emblem.offset(-.55,quality=32).to_polygons()
+    assert len(shape)==1
+    return (body,cap,turn),np.round(shape[0],3).tolist()
+
 Path('work').mkdir(exist_ok=True)
 parts={key:buildParts(key) for key in names}
-mass={}
+base=parts["twist"]
+parts["twist"],star=decorate(base,False)
+hearts,heart=decorate(base,True)
+Path("motifs.js").write_text("window.coverShapes="+json.dumps([star,heart],separators=(",",":"))+"\n")
+validate("twist",*hearts[:2])
+mass={"twist-hearts":export("twist-hearts",*hearts)}
 for key in names:
     validate(key,*parts[key][:2])
     mass[key]=export(key,*parts[key])
@@ -231,6 +250,8 @@ if 'check' not in sys.argv:
             continue
         for girl in [False,True]:
             studio.girl=girl
+            if key=="twist":
+                parts[key]=hearts if girl else decorate(base,False)[0]
             colors=['d76182','a07cc2','e08474','a94472','9469ad'] if girl else ['27789a','278b88','d37040','4170a3','246473']
             navy,light=('7e416e','ffc6ce') if girl else ('193d59','9fe0cb')
             slug=key+('-hearts' if girl else '-stars')

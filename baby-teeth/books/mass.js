@@ -1,4 +1,8 @@
 const mass = {
+  "twist-hearts": {
+    "book": 59.8,
+    "shelf": 50.3
+  },
   "band": {
     "book": 60.2,
     "shelf": 50.3
@@ -16,7 +20,7 @@ const mass = {
     "shelf": 50.3
   },
   "twist": {
-    "book": 61.0,
+    "book": 60.2,
     "shelf": 50.3
   }
 }

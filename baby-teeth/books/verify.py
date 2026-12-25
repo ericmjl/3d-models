@@ -12,24 +12,33 @@ import numpy as np
 from xml.etree import ElementTree as xml
 
 # Cross-check the packaged Bambu objects against the same mesh files the viewer uses.
-with ZipFile("twist.zip") as archive:
-    meshes={k:trimesh.load_mesh(BytesIO(archive.read("1x-"+k+".stl")),file_type="stl") for k in ["book","cover","shelf"]}
-for filename,keys in [("quarter-turn.3mf",["shelf"]+["book"]*5+["cover"]*5),
-                      ("quarter-turn-test.3mf",["collar","cover"])]:
-    with ZipFile(filename) as archive:
-        model=xml.fromstring(archive.read("3D/3dmodel.model"))
-        objects=model.findall(".//{*}object")
-        assert len(objects)==len(keys)
-        for obj,key in zip(objects,keys):
-            vertices=np.array([[float(v.get(c)) for c in "xyz"] for v in obj.findall(".//{*}vertex")])
-            faces=np.array([[int(f.get(c)) for c in ["v1","v2","v3"]] for f in obj.findall(".//{*}triangle")])
-            if key=="collar":
-                ring=trimesh.Trimesh(vertices,faces)
-                assert ring.is_volume and np.allclose(ring.extents,[24,42,11])
-            else:
-                source=meshes[key]
-                assert np.allclose(vertices,source.vertices-source.bounds.mean(0))
-                assert np.array_equal(faces,source.faces)
+def modelChecks(suffix):
+    with ZipFile("twist"+suffix+".zip") as archive:
+        meshes={k:trimesh.load_mesh(BytesIO(archive.read("1x-"+k+".stl")),file_type="stl") for k in ["book","cover","shelf"]}
+    for filename,keys in [("quarter-turn"+suffix+".3mf",["shelf"]+["book"]*5+["cover"]*5),
+                          ("quarter-turn-test.3mf",["collar","cover"])]:
+        with ZipFile(filename) as archive:
+            model=xml.fromstring(archive.read("3D/3dmodel.model"))
+            objects=model.findall(".//{*}object")
+            assert len(objects)==len(keys)
+            for obj,key in zip(objects,keys):
+                vertices=np.array([[float(v.get(c)) for c in "xyz"] for v in obj.findall(".//{*}vertex")])
+                faces=np.array([[int(f.get(c)) for c in ["v1","v2","v3"]] for f in obj.findall(".//{*}triangle")])
+                if key=="collar":
+                    ring=trimesh.Trimesh(vertices,faces)
+                    assert ring.is_volume and np.allclose(ring.extents,[24,42,11])
+                else:
+                    source=meshes[key]
+                    assert np.allclose(vertices,source.vertices-source.bounds.mean(0))
+                    assert np.array_equal(faces,source.faces)
+
+    return meshes
+
+stars=modelChecks("")
+hearts=modelChecks("-hearts")
+for part in ["cover","shelf"]:
+    assert np.array_equal(stars[part].vertices,hearts[part].vertices)
+assert abs(stars["book"].volume-hearts["book"].volume)>200
 
 for archive in Path(".").glob("*.zip"):
     with ZipFile(archive) as parts:
@@ -66,6 +75,15 @@ with sync_playwright() as p:
                 return canvas.screenshot()
             if f.stem=="twist":
                 assert page.locator("aside rect").count()==20
+                assert page.locator("aside polygon").count()==30
+                page.locator("#plain").click()
+                before=snapshot()
+                page.locator("[data-kind=theme]").last.click()
+                assert before!=snapshot()
+                assert page.locator(".project a[download]").get_attribute("href")=="quarter-turn-hearts.3mf"
+                assert page.locator(".actions a[download]").get_attribute("href")=="twist-hearts.zip"
+                page.locator("[data-kind=theme]").first.click()
+                page.locator("#plain").click()
                 assert page.locator("a[download]").count()==3
                 assert page.locator("table tbody tr").count()==3
             opened=snapshot()

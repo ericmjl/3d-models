@@ -16,8 +16,8 @@ studio=Path('/Applications/BambuStudio.app/Contents/MacOS/BambuStudio')
 work=Path("work").resolve()
 work.mkdir(exist_ok=True)
 
-def read(name):
-    with ZipFile('twist.zip') as archive:
+def read(name,source="twist.zip"):
+    with ZipFile(source) as archive:
         return trimesh.load_mesh(BytesIO(archive.read(f'1x-{name}.stl')),file_type='stl')
 
 def meta(node,**pairs):
@@ -58,7 +58,7 @@ def project(name,plates):
             meta(xml.SubElement(obj,'part',id=ident,subtype='normal_part'),name=label)
             meta(xml.SubElement(plate,'model_instance'),object_id=ident,instance_id=0,identify_id=int(ident)+40)
     cfg.extend(instances)
-    with ZipFile(template) as src,ZipFile(name+'.3mf','w',ZIP_DEFLATED) as out:
+    with ZipFile(template) as src,ZipFile(work/(name+'.3mf'),'w',ZIP_DEFLATED) as out:
         for f in ['[Content_Types].xml','_rels/.rels']:
             out.writestr(f,src.read(f))
         settings=json.loads(src.read('Metadata/project_settings.config'))
@@ -69,6 +69,14 @@ def project(name,plates):
         out.writestr('Metadata/project_settings.config',json.dumps(settings))
         out.writestr('3D/3dmodel.model',xml.tostring(root,encoding='UTF-8',xml_declaration=True))
         out.writestr('Metadata/model_settings.config',xml.tostring(cfg,encoding='UTF-8',xml_declaration=True))
+
+    def contents(path):
+        with ZipFile(path) as archive:
+            return {n:archive.read(n) for n in archive.namelist()}
+    target=Path(name+'.3mf')
+    temp=work/target
+    if not target.exists() or contents(temp)!=contents(target):
+        target.write_bytes(temp.read_bytes())
 
 def sliceProject(name,plates):
     target=work/(name+'-sliced.3mf')
@@ -98,11 +106,17 @@ book,cap,shelf=map(read,['book','cover','shelf'])
 cutter=trimesh.creation.box([32,50,20]).apply_translation([12,21,51])
 collar=trimesh.boolean.intersection([book,cutter])
 test=[('Fit test - black',2,[('Top 11 mm',collar,108,128),('Test cap',cap,148,128)])]
-setPlates=[
-    ('Books and shelf - black',2,[('Shelf',shelf,128,164)]+[(f'Book {i+1}',book,64+i*32,96) for i in range(5)]),
-    ('Caps - white',1,[(f'Cap {i+1}',cap,68+i*30,128) for i in range(5)])]
-estimates=[]
-for name,plates in [('quarter-turn-test',test),('quarter-turn',setPlates)]:
+def edition(theme,book):
+    return [
+        (theme+' books and shelf - black',2,[('Shelf',shelf,128,164)]+[(f'{theme} {i+1}',book,64+i*32,96) for i in range(5)]),
+        ('Caps - white',1,[(f'Cap {i+1}',cap,68+i*30,128) for i in range(5)])]
+
+# Both decorations end below this shared sample.
+project("quarter-turn-test",test)
+sample=sliceProject("quarter-turn-test",test)
+totals={}
+for theme,name,source in [('Stars','quarter-turn',book),('Hearts','quarter-turn-hearts',read('book','twist-hearts.zip'))]:
+    plates=edition(theme,source)
     project(name,plates)
-    estimates.extend(sliceProject(name,plates))
-Path('estimates.js').write_text('const estimates = '+json.dumps(estimates,indent=2)+'\n')
+    totals[theme.lower()]=sample+sliceProject(name,plates)
+Path('estimates.js').write_text('const estimates = '+json.dumps(totals,indent=2)+'\n')
