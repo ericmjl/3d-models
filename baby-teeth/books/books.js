@@ -31,11 +31,6 @@ const books=[
  make:'The opening is 17 mm across with 16 mm clear below the tabs. Print the cap upside down as supplied. Check the small overhangs under the tabs and ledge. Clear any stray filament, then test by hand without a tooth. If it binds, stop rather than forcing the tabs.'}
 ]
 const main=document.querySelector('main')
-const item=books.find(b=>b.id===document.body.dataset.page)
-let hearts=location.hash==='#hearts',view=0,dispose,loading
-const modes=['Open','Closed','Shelf','Try 3D']
-const theme=()=>hearts?'hearts':'stars'
-const picture=(b,v)=>b.id+'-'+theme()+'-'+v+'.webp'
 function buttons(options,active,kind){
  return '<div class="switch">'+options.map((t,i)=>`<button data-kind="${kind}" data-i="${i}" aria-pressed="${active===i}">${t}</button>`).join('')+'</div>'
 }
@@ -44,75 +39,132 @@ function labels(){
  let sheet=''
  for(let i=0;i<5;i++){
   let x=6+i*30
-  sheet+=`<rect x="${x}" y="4" width="16" height="33" rx="1"/><path transform="translate(${x+8} 10)" stroke="none" fill="${hearts?'#99416c':'#265c7b'}" d="${symbol}"/>`
+  sheet+=`<rect x="${x}" y="4" width="${original?15:16}" height="${original?31:33}" rx="1"/><path transform="translate(${x+8} 10)" stroke="none" fill="#121215" d="${symbol}"/>`
   if(item.id==='hinge')sheet+=`<rect x="${4+i*32}" y="44" width="31" height="42" rx="2"/><rect x="${5+i%3*51}" y="${94+17*Math.floor(i/3)}" width="38" height="14"/>`
   if(item.id==='slide')sheet+=`<rect x="5" y="${45+i*10}" width="54" height="3"/>`
  }
  return `<h2>Little library · ${item.name}</h2><p>Print at 100% on adhesive paper. Write dates lengthwise under each symbol.</p>
  <svg width="165mm" height="145mm" viewBox="0 0 165 145" stroke="#888" stroke-width=".22" fill="none">${sheet}<path d="M5 134v4m0-2h50m0-2v4" stroke="black"/><text x="24" y="143" font-size="3" fill="black" stroke="none">50 mm</text></svg>`
 }
-function inspect(){
- if(!loading)loading=new Promise((resolve,reject)=>{
-  const js=document.createElement('script')
-  js.src='motion.bundle.js'
-  js.onload=resolve
-  js.onerror=reject
-  document.head.append(js)
- })
- const panel=document.querySelector('.inspect')
- loading.then(async()=>{
-  if(!panel.isConnected)return
-  const cleanup=await window.inspectBook(item.id,hearts)
-  if(panel.isConnected)dispose=cleanup
-  else cleanup()
- }).catch(()=>{
-  panel.textContent='The 3D view needs WebGL and access to the ZIP file. Try the published page in a browser with WebGL enabled. The three rendered views above work independently.'
- })
+const key=document.body.dataset.page
+const original=key==='original'
+const prefix=original?'books/':''
+const item=original?{
+ id:'original',name:'Original book',extra:'Tape',
+ pitch:'The first design, with a round plug.',
+ hold:'Gravity seats the plug. It has 0.35 mm clearance per side, so the lid can turn and lift off. Tape the seam for upright storage.',
+ use:'Lift the cap, place a tooth inside and write the date on the spine.',
+ risk:'The five newer designs use a larger shelf.',
+ make:'The well is 17 mm across and 20 mm deep. The cap projects 5 mm into the well.'
+}:books.find(b=>b.id===key)
+let hearts=location.hash==='#hearts'
+let inverse=new URLSearchParams(location.search).get('body')==='white'
+let travel=100,shelf=false
+const viewers=[]
+const args=()=> (inverse?'?body=white':'')+(hearts?'#hearts':'#stars')
+function link(path,content,extra=''){
+ return `<a data-path="${path}" href="${path+args()}" ${extra}>${content}</a>`
+}
+function canvas(id,title){
+ return `<div class="scene"><canvas data-book="${id}" tabindex="0" aria-label="${title}. Drag or use arrow keys to rotate."></canvas><button class="reset" aria-label="Reset ${title} angle" title="Reset angle">↺</button></div>`
 }
 function show(){
- dispose?.()
- dispose=null
- const hash='#'+theme()
- const nav=`<header><a href="index.html${hash}"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="7" height="24" rx="1"/><rect x="10" y="4" width="7" height="24" rx="1"/><path d="M2 9h15M2 23h15M18 6l6 -2 6 22 -6 2z"/></svg>Little library</a><a href="${item?'index.html':'../library.html'}${hash}">↖ &nbsp;${item?'All five':'Original book'}</a></header>`
- const styles=buttons(['<b>★</b> Boys · Stars','<b>♥</b> Girls · Hearts'],+hearts,'theme')
- const cards=books.map((b,i)=>`<a href="${b.id}.html${hash}" ${b===item?'aria-current="page"':''}><img alt="" src="${picture(b,'open')}"><span><small>0${i+1}</small> ${b.name}</span>${item?'':'<p>'+b.pitch+'</p>'}</a>`).join('')
+ const nav='<header>'+link(prefix+'index.html','<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="7" height="24" rx="1"/><rect x="10" y="4" width="7" height="24" rx="1"/><path d="M2 9h15M2 23h15M18 6l6 -2 6 22 -6 2z"/></svg>Little library')+link(original?'index.html':item?'index.html':'../library.html','↖ &nbsp;'+(original?'Baby teeth':item?'All five':'Original book'))+'</header>'
+ const styles='<div class="styles">'+buttons(['<i></i>Black book','<i></i>White book'],+inverse,'body')+buttons(['★ Stars','♥ Hearts'],+hearts,'theme')+'</div>'
+ const cards=books.map((b,i)=>{
+  const title=link(prefix+b.id+'.html',`<span><small>0${i+1}</small> ${b.name} ↗</span>`,b===item?'aria-current="page"':'')
+  return item?title:`<section>${canvas(b.id,b.name)}${title}<p>${b.pitch}</p></section>`
+ }).join('')
  document.title=(item?item.name:'Five ways to close a book')+' · Little library'
+ const instructions='Drag to rotate · Pinch or scroll to zoom'
+ const controls='<div class="tools"><button data-end="0">Closed</button><input type="range" id="travel" min="0" max="100" value="100" aria-label="Open lid"><button data-end="100">Open</button></div>'
  if(!item){
   main.innerHTML=nav+`<section class="intro"><div><small>ONE TOOTH PER BOOK</small><h1>Five ways to close a book</h1></div>${styles}</section>
-  <p class="summary">The original round plug can spin and lift out. These five books share a new shelf and a 16 × 33 mm label for the date. Pick one to try its lid in 3D.</p><section class="gallery">${cards}
-  <div><img src="${picture(books[2],'shelf')}" alt="Five books on a shelf"><span>One shelf, five dates</span><p>Mix the designs or repeat a favorite. Four shelves hold all 20 teeth.</p></div></section>`
-  return
+   <div class="bar"><p>${instructions}</p>${controls}</div>
+   <section class="gallery">${cards}<section>${canvas('mixed','Mixed shelf')}<span>One shelf, five dates</span><p>All five designs fit together. Four shelves hold 20 teeth.</p></section></section>`
+ }else{
+  const b=item,m=mass[key]
+  const estimates=original?'A full set of five books and a shelf would weigh about 258 g in solid PLA.':`In solid PLA, each book with cover would weigh about ${m.book} g and the shelf ${m.shelf} g.`
+  main.innerHTML=nav+`<article><figure>
+  ${buttons(['One book','Full shelf'],0,'mode')}
+  ${canvas(key,b.name)}
+  <div id="single">${controls}<p id="step"></p></div>
+  <div class="tools"><label id="ghost"><input type="checkbox" id="inside"> See inside</label>
+  <label><input type="checkbox" id="plain"> Printed parts only</label></div>
+  <p class="hint">${instructions}</p></figure>
+  <section class="copy"><small>${original?'FIRST EDITION':'BOOK 0'+(books.indexOf(b)+1)+' / 05'}</small><h1>${b.name}</h1>
+  <p class="lead">${b.pitch}</p>${styles}
+  <dl><div><dt>Book size</dt><dd>${original?'21 × 38 × 53':'24 × 42 × 56'} mm</dd></div><div><dt>Needs</dt><dd>${b.extra}</dd></div></dl>
+  <p><strong>What holds it shut?</strong> ${b.hold}</p><p>${b.use}</p><p class="trade">${b.risk}</p>
+  ${original?link('books/index.html','<strong>Compare the five new closures →</strong>'):''}
+  <div class="actions"><button data-kind="print">Print date labels</button><a download href="${original?'library-stars':key}.zip">STL files ↓</a></div>
+  <details><summary>Assembly, labels and print estimates</summary><p>${b.make}</p>
+  <p>Print the ${original?'15 × 31':'16 × 33'} mm stickers at 100% and check the 50 mm line. Write each date below the symbol and center the sticker on the spine. The tooth, sticker, fasteners and hardware are separate from the printed parts.</p>
+  <p>Print five matching books and covers plus one ${original?'original shelf (114 × 44 × 55 mm with books)':'131 × 48 × 59 mm shelf'}. Use the same filament for the shelf and bodies, then the opposite color for the covers.</p>
+  <p>${estimates} This assumes 1.24 g/cm³. Slice for the actual infill, filament and time. Both themes use the same parts.</p></details></section></article>
+  <nav>${cards}</nav>`
  }
- const b=item,m=mass[b.id],img=picture(b,modes[view].toLowerCase())
- const stage=view===3?`<div class="inspect"><canvas aria-label="Drag to rotate the printed pieces"></canvas>
- <div class="tools"><label>Closed <input type="range" id="travel" min="0" max="100" value="0" aria-label="Open lid"> Open</label>
- <label><input type="checkbox" id="inside" ${b.id==='twist'?'checked':''}> See inside</label><button id="reset">Reset angle</button></div>
- <p id="step" aria-live="polite"></p><p>Drag to rotate · Scroll to zoom · Printed parts only</p></div>`:`<a href="${img}" target="_blank" aria-label="Enlarge"><img src="${img}" alt="${b.name}, ${theme()}, ${modes[view]}"><em>↗</em></a>`
- main.innerHTML=nav+`<article><figure>${stage}${buttons(modes,view,'mode')}</figure>
- <section class="copy"><small>BOOK 0${books.indexOf(b)+1} / 05</small><h1>${b.name}</h1><p class="lead">${b.pitch}</p>${styles}
- <dl><div><dt>Book size</dt><dd>24 × 42 × 56 mm</dd></div><div><dt>Needs</dt><dd>${b.extra}</dd></div></dl>
- <p><strong>What holds it shut?</strong> ${b.hold}</p><p>${b.use}</p><p class="trade">${b.risk}</p>
- <div class="actions"><button data-kind="print">Print date labels</button><a download href="${b.id}.zip">STL files ↓</a></div>
- <details><summary>Assembly, labels and print estimates</summary><p>${b.make}</p>
- <p>Print the 16 × 33 mm stickers at 100% and check the 50 mm line. Write each date lengthwise below the symbol and center the sticker on the spine. Use filament for the main colors. The gold stripes are optional decoration.</p>
- <p>Each ZIP includes a book, cover and shared 131 × 48 × 59 mm shelf. For five teeth, print five book and cover pairs plus one shelf. These larger books need the new shelf.</p>
- <p>At 1.24 g/cm³, solid PLA would weigh about ${m.book} g per book with cover and ${m.shelf} g per shelf. Slice for the actual infill, filament and time. Both themes use the same parts.</p></details></section></article>
- <nav>${cards}</nav>`
- document.querySelector('aside').innerHTML=labels()
- if(view===3)inspect()
+ refresh()
+ document.querySelectorAll('canvas').forEach(async el=>{
+  try{
+   const viewer=await window.inspectBook(el,el.dataset.book,options())
+   viewers.push(viewer)
+   viewer.update(options())
+   el.parentElement.querySelector('.reset').onclick=viewer.reset
+  }catch(error){
+   console.error(error)
+   el.parentElement.textContent='Could not load this interactive model. Check your connection and WebGL support, then reload.'
+  }
+ })
+}
+function options(){
+ return {heart:hearts,inverse,travel,shelf,ghost:document.querySelector('#inside')?.checked,plain:document.querySelector('#plain')?.checked}
+}
+function step(){
+ document.querySelector('#travel').value=travel
+ if(!item)return
+ document.querySelector('#step').textContent={
+  original:'The plug lifts straight out and can turn freely.',
+  band:'Remove the elastic before lifting the cover.',
+  slide:'Support the lid as it slides off the rails.',
+  hinge:'The cover folds back along the taped spine.',
+  swing:'The screw keeps the pivot attached.',
+  twist:travel<50?'Turn clockwise to line up the tabs.':travel<75?'Lift the tabs through the slots.':'Turn a quarter turn left after reseating the cap.'
+ }[key]
+}
+function refresh(){
+ document.querySelectorAll('[data-path]').forEach(a=>a.href=a.dataset.path+args())
+ const state={body:+inverse,theme:+hearts,mode:+shelf}
+ for(const btn of main.querySelectorAll('[data-i]'))btn.setAttribute('aria-pressed',state[btn.dataset.kind]===+btn.dataset.i)
+ if(item){
+  document.querySelector('aside').innerHTML=labels()
+  document.querySelector('#single').hidden=shelf
+  document.querySelector('#ghost').hidden=shelf
+  if(original)document.querySelector('[download]').href='library-'+(hearts?'hearts':'stars')+'.zip'
+ }
+ step()
+ viewers.forEach(v=>v.update(options()))
+}
+function move(t){
+ travel=t
+ step()
+ viewers.forEach(v=>v.travel(t))
 }
 main.addEventListener('click',e=>{
- const btn=e.target.closest('[data-kind]')
+ const btn=e.target.closest('button')
  if(!btn)return
- const {kind,i}=btn.dataset
+ const {kind,i,end}=btn.dataset
+ if(end!==undefined)return move(+end)
+ if(!kind)return
  if(kind==='print')return window.print()
- if(kind==='theme'){
-  hearts=i==='1'
-  history.replaceState(null,'','#'+theme())
- }else view=+i
- const expanded=main.querySelector('details')?.open
- show()
- if(expanded)main.querySelector('details').open=true
- main.querySelector(`[data-kind="${kind}"][data-i="${i}"]`).focus({preventScroll:true})
+ if(kind==='body')inverse=i==='1'
+ if(kind==='theme')hearts=i==='1'
+ if(kind==='mode')shelf=i==='1'
+ history.replaceState(null,'',location.pathname+args())
+ refresh()
+})
+main.addEventListener('input',e=>{
+ if(e.target.id==='travel')move(+e.target.value)
+ else refresh()
 })
 show()
