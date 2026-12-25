@@ -1,0 +1,45 @@
+baby-teeth/books/estimates.js
+  s_26b1a5c7f60db3::t_220dcaadade7e9 1-3,6-8,11-13,15-17
+  s_26b1a5c7f60db3::t_cab52b09f2b45b 4-5
+  s_26b1a5c7f60db3::t_a8de9756602217 9-10
+  s_26b1a5c7f60db3::t_ab6aa86b86cc47 14
+baby-teeth/books/project.py
+  s_26b1a5c7f60db3::t_220dcaadade7e9 16
+  s_26b1a5c7f60db3::t_9c7582cf106d2b 1-15,17-108
+baby-teeth/books/README.md
+  s_26b1a5c7f60db3::t_3e568a14e5205a 3-10,13-14
+baby-teeth/books/books.css
+  s_26b1a5c7f60db3::t_5cd671111a7aa9 39-49
+baby-teeth/books/books.js
+  s_26b1a5c7f60db3::t_a4b33e9e3651e3 27-31,40-42,47,51,72-83,96,100,108,111,113,115,118-119,122-125,151
+baby-teeth/books/generate.py
+  s_26b1a5c7f60db3::t_d9669f4fb8da3d 8-9,61-79,91-93,108-116,120-122,126-131
+baby-teeth/books/motion.bundle.js
+  s_26b1a5c7f60db3::t_509d53617576c0 1,5,40,3579,3729,3759,3773,3780,3808,3832
+baby-teeth/books/motion.js
+  s_26b1a5c7f60db3::t_ce2230c1449ea7 26,170-172
+baby-teeth/books/twist.html
+  s_26b1a5c7f60db3::t_af54a110081753 6,9,14
+baby-teeth/books/verify.py
+  s_26b1a5c7f60db3::t_d3bace56e35538 11-33,67-70
+index.html
+  s_26b1a5c7f60db3::t_d7de4691a364b9 4
+baby-teeth/books/mass.js
+  s_26b1a5c7f60db3::t_369c44d8c823db 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e163f4acaec880aa3e55de5004b5a4f1698af77e",
+  "prompts": {},
+  "sessions": {
+    "s_26b1a5c7f60db3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ad6b-27b3-72e2-be10-e4b0c08f8c26",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
