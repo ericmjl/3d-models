@@ -4,7 +4,7 @@ The [quarter-turn book](https://ericmjl.github.io/3d-models/baby-teeth/books/twi
 
 Print `quarter-turn-test.3mf` first. It includes the upper 11 mm of a book and a complete cap, both in black. With the groove pointing front to back, drop in the tabs and turn left a quarter turn. Let the tabs settle into the pockets. The cap should resist a straight pull and a gentle twist. Lift about 1 mm, turn right and remove. Try this five times with no tooth. The recesses rely on gravity, so store upright.
 
-Choose `quarter-turn.3mf` for Stars or `quarter-turn-hearts.3mf` for Hearts. Both versions have a 0.8 mm recess on each side of every book. The cap, shelf and fit sample are identical. Each file contains a black shelf and five black books on plate 1 and five white caps on plate 2. Print four sets for 20 teeth. These are editable X1 Carbon projects. Slice for the installed plate and filament before printing. The website prints a sheet of 20 spine labels and ten optional contrasting cover stickers.
+Choose `quarter-turn.3mf` for Stars or `quarter-turn-hearts.3mf` for Hearts. Both versions have a 0.8 mm recess on each side of every book. The cap, shelf and fit sample are identical. Each file contains a black shelf and five black books on plate 1 and five white caps on plate 2. For white Hearts books and a white shelf on plate 1 with black caps on plate 2, open [quarter-turn-hearts-white.3mf](quarter-turn-hearts-white.3mf). Print four sets for 20 teeth. These are editable X1 Carbon projects. Slice for the installed plate and filament before printing. The website prints a sheet of 20 spine labels and ten optional contrasting cover stickers.
 
 ## Rebuild
 

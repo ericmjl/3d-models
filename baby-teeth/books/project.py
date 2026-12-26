@@ -106,10 +106,11 @@ book,cap,shelf=map(read,['book','cover','shelf'])
 cutter=trimesh.creation.box([32,50,20]).apply_translation([12,21,51])
 collar=trimesh.boolean.intersection([book,cutter])
 test=[('Fit test - black',2,[('Top 11 mm',collar,108,128),('Test cap',cap,148,128)])]
-def edition(theme,book):
+def edition(theme,book,white=False):
+    bodyColor,capColor=("white","black") if white else ("black","white")
     return [
-        (theme+' books and shelf - black',2,[('Shelf',shelf,128,164)]+[(f'{theme} {i+1}',book,64+i*32,96) for i in range(5)]),
-        ('Caps - white',1,[(f'Cap {i+1}',cap,68+i*30,128) for i in range(5)])]
+        (theme+' books and shelf - '+bodyColor,1 if white else 2,[('Shelf',shelf,128,164)]+[(f'{theme} {i+1}',book,64+i*32,96) for i in range(5)]),
+        ('Caps - '+capColor,2 if white else 1,[(f'Cap {i+1}',cap,68+i*30,128) for i in range(5)])]
 
 # Both decorations end below this shared sample.
 project("quarter-turn-test",test)
@@ -119,4 +120,8 @@ for theme,name,source in [('Stars','quarter-turn',book),('Hearts','quarter-turn-
     plates=edition(theme,source)
     project(name,plates)
     totals[theme.lower()]=sample+sliceProject(name,plates)
+name='quarter-turn-hearts-white'
+plates=edition('Hearts',read('book','twist-hearts.zip'),white=True)
+project(name,plates)
+totals['heartsWhite']=sample+sliceProject(name,plates)
 Path('estimates.js').write_text('const estimates = '+json.dumps(totals,indent=2)+'\n')

@@ -12,10 +12,10 @@ import numpy as np
 from xml.etree import ElementTree as xml
 
 # Cross-check the packaged Bambu objects against the same mesh files the viewer uses.
-def modelChecks(suffix):
+def modelChecks(suffix,white=False):
     with ZipFile("twist"+suffix+".zip") as archive:
         meshes={k:trimesh.load_mesh(BytesIO(archive.read("1x-"+k+".stl")),file_type="stl") for k in ["book","cover","shelf"]}
-    for filename,keys in [("quarter-turn"+suffix+".3mf",["shelf"]+["book"]*5+["cover"]*5),
+    for filename,keys in [("quarter-turn"+suffix+("-white" if white else "")+".3mf",["shelf"]+["book"]*5+["cover"]*5),
                           ("quarter-turn-test.3mf",["collar","cover"])]:
         with ZipFile(filename) as archive:
             model=xml.fromstring(archive.read("3D/3dmodel.model"))
@@ -36,6 +36,7 @@ def modelChecks(suffix):
 
 stars=modelChecks("")
 hearts=modelChecks("-hearts")
+modelChecks("-hearts",white=True)
 for part in ["cover","shelf"]:
     assert np.array_equal(stars[part].vertices,hearts[part].vertices)
 assert abs(stars["book"].volume-hearts["book"].volume)>200
@@ -99,6 +100,10 @@ with sync_playwright() as p:
             page.locator('#travel').press('End')
             page.locator('[data-kind=theme]').last.click()
             assert 'body=white#hearts' in page.url
+            if f.stem=='twist':
+                assert page.locator(".project a[download]").get_attribute("href")=="quarter-turn-hearts-white.3mf"
+                assert "5 books and shelf · white" in page.locator("tbody").inner_text()
+                assert "5 caps · black" in page.locator("tbody").inner_text()
             if count==6:
                 continue
             page.locator('#inside').click()

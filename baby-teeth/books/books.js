@@ -87,7 +87,8 @@ function canvas(id,title){
  return `<div class="scene"><canvas data-book="${id}" tabindex="0" aria-label="${title}. Drag or use arrow keys to rotate."></canvas><button class="reset" aria-label="Reset ${title} angle" title="Reset angle">↺</button></div>`
 }
 function printFiles(){
- const rows=estimates[hearts?"hearts":"stars"].map((p,i)=>`<tr><td>${['Fit test · black','5 books and shelf · black','5 caps · white'][i]}</td><td>${p.time}</td><td>${p.grams.toFixed(2)} g</td></tr>`).join('')
+ const white=hearts&&inverse
+ const rows=estimates[white?"heartsWhite":hearts?"hearts":"stars"].map((p,i)=>`<tr><td>${['Fit test · black','5 books and shelf · '+(white?'white':'black'),'5 caps · '+(white?'black':'white')][i]}</td><td>${p.time}</td><td>${p.grams.toFixed(2)} g</td></tr>`).join('')
  return `<section class="build" id="fit">
  <div><small>BEFORE THE FULL SET</small><h2>Test the cap first</h2>
  <p>Print the short test piece and its cap together. The piece reproduces the top 11 mm of the book and has an open bottom. Keep it empty.</p>
@@ -95,7 +96,7 @@ function printFiles(){
  <a class="sample" href="quarter-turn-test.3mf" download>Download fit test · 3MF ↓</a></div>
  <div><small>BAMBU LAB X1 CARBON</small><h2>Two plates per shelf</h2>
  <table><thead><tr><th>Print</th><th>Time</th><th>PLA</th></tr></thead><tbody>${rows}</tbody></table>
- <p class="trade">Sliced at 0.20 mm with a 0.4 mm nozzle, Bambu PLA Basic, textured PEI, three walls, 12% infill and no supports. The fit test is separate. To reverse the colors, swap the filament assignments in Bambu Studio.</p>
+ <p class="trade">Sliced at 0.20 mm with a 0.4 mm nozzle, Bambu PLA Basic, textured PEI, three walls, 12% infill and no supports. The fit test is separate. ${hearts?'The Hearts download matches the selected colors.':'To reverse the Stars colors, swap the filament assignments in Bambu Studio.'}</p>
  <p class="trade">The shelf measures 131 × 48 × 59 mm. Print four sets in total for 20 teeth. Print the 20 × 39 mm spine labels at 100% on white sticker paper. Check the 50 mm line and write the dates lengthwise. Cut out the ten matching shapes for the recessed covers if you want the contrast shown here.</p></div></section>`
 }
 function show(){
@@ -178,8 +179,8 @@ function refresh(){
    const suffix=hearts?'-hearts':''
    const edition=hearts?'Hearts':'Stars'
    const project=document.querySelector('.project a[download]')
-   project.href='quarter-turn'+suffix+'.3mf'
-   project.textContent='Download '+edition+' set · 3MF ↓'
+   project.href='quarter-turn'+suffix+(hearts&&inverse?'-white':'')+'.3mf'
+   project.textContent='Download '+edition+(hearts&&inverse?' · White books':' set')+' · 3MF ↓'
    const stl=document.querySelector('.actions a[download]')
    stl.href='twist'+suffix+'.zip'
    stl.textContent=edition+' STL ↓'
