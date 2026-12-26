@@ -1,0 +1,28 @@
+baby-teeth/books/estimates.js
+  s_26b1a5c7f60db3::t_7b7b9984e7e21d 5,10,15,22,27,35-49
+  s_26b1a5c7f60db3::t_85ec5decdf7008 50-51
+baby-teeth/books/project.py
+  s_26b1a5c7f60db3::t_7b7b9984e7e21d 109-110,112-113,123-126
+baby-teeth/books/README.md
+  s_26b1a5c7f60db3::t_fdacd21c854cd8 7
+baby-teeth/books/books.js
+  s_26b1a5c7f60db3::t_54ef3b631e1520 90-91,99,182-183
+baby-teeth/books/verify.py
+  s_26b1a5c7f60db3::t_0ea79a8a90c1bc 15,18,39,103-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9e77302d30e0648186fe533d9daecec7c9800cfd",
+  "prompts": {},
+  "sessions": {
+    "s_26b1a5c7f60db3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ad6b-27b3-72e2-be10-e4b0c08f8c26",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
