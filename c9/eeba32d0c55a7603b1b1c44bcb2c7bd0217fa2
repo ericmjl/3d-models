@@ -1,0 +1,39 @@
+index.html
+  s_0265381b05f056::t_664122c3ce064b 4
+jarvis/build.sh
+  s_0265381b05f056::t_9268e5fdfc1f9c 1-9
+jarvis/corner.stl
+  s_0265381b05f056::t_b9438fa9114812 1-142
+jarvis/gauge.stl
+  s_0265381b05f056::t_1ebc5e96e6e9be 1-226
+jarvis/guide.stl
+  s_0265381b05f056::t_60a08a87e44fca 1-2942
+jarvis/index.html
+  s_0265381b05f056::t_27d559ff6bfc36 1-70
+jarvis/parts.js
+  s_0265381b05f056::t_85dee5284d885b 1
+jarvis/rail.stl
+  s_0265381b05f056::t_7313bcb33a7542 1-3026
+jarvis/rails.scad
+  s_0265381b05f056::t_227a59c40f2a35 1-57
+jarvis/stop.stl
+  s_0265381b05f056::t_591482038b409f 1-2914
+jarvis/verify.py
+  s_0265381b05f056::t_7a93dec549becb 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c9eeba32d0c55a7603b1b1c44bcb2c7bd0217fa2",
+  "prompts": {},
+  "sessions": {
+    "s_0265381b05f056": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba0b-24d9-71f3-8700-9fbdebcd849a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
