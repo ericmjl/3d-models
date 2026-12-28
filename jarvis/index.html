@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Felt-lined laptop rails · 3D Models</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;color:#1d3133;background:#f9f9f4;max-width:940px;margin:2em auto;padding:0 5% 50px}a{color:#06655d;text-underline-offset:3px}h1,h2{font:normal clamp(32px,5vw,58px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:25px 0 12px}h2{font-size:31px}p{max-width:69ch;margin:10px 0 18px}nav,.flex{display:flex;align-items:center;flex-wrap:wrap;gap:7px}button,.download{background:transparent;border:1px solid #9ab4ae;padding:8px 11px;border-radius:6px;cursor:pointer;color:#163839;font:600 14px system-ui;text-decoration:none}button[aria-pressed=true],.download{background:#125d55;color:white;border-color:#125d55}canvas{width:100%;height:clamp(270px,54vw,390px);touch-action:none;cursor:grab;background:radial-gradient(#fff,#dce8e3);border-radius:12px;display:block;margin:12px 0}small{font:600 12px ui-monospace,monospace;letter-spacing:.05em}hr{margin:27px 0;border:none;border-top:1px solid #cbd7d0}.flex{justify-content:space-between}#desc{min-height:3em}li{margin-bottom:.6em}code{font-size:.92em}
+</style>
+<header class="flex"><a href="../">← 3D Models</a><small>FIT PROTOTYPE · REV 1</small></header>
+<h1>Felt-lined laptop rails</h1>
+<p>Slide a closed laptop under a desk on four short supports. Start with one padded gauge and a dummy the thickness of your laptop. The small print lets you check the opening before committing to a full set.</p>
+<nav id="choices"></nav>
+<canvas aria-label="Rotate the selected STL by dragging or with arrow keys" tabindex="0"></canvas>
+<div class="flex"><small id="measure"></small><button id="reset">Reset angle</button></div>
+<p id="desc"></p>
+<div class="flex"><a class="download" id="file" download></a><a href="rails.scad" download>Editable OpenSCAD</a><a href="parts.zip" download>All parts + guide</a></div>
+<hr>
+<h2>Allow for the felt</h2>
+<p>Measure the thickest closed edge including feet, skin and case. Use clean, soft felt with a smooth face. Measure the adhesive backing as part of the 1.5 mm thickness. Avoid exposed seams, adhesive and grit.</p>
+<ol>
+<li><b>Height.</b> The 26 mm opening allows 20 mm for the laptop, 1.5 mm for each of two pads, and 3 mm total for sliding and print error. Line the lower ledge and the desk directly above it. For a different stack, change <code>closed</code>, <code>lining</code> and <code>slide</code> in the source.</li>
+<li><b>Width.</b> Space the two bare inside walls one laptop width plus 6 mm apart. The side pads take up 3 mm total. Check the remaining 1.5 mm on each side with the gauge and a mock-up. Align the two rails on each side with a straightedge.</li>
+<li><b>Contact edges.</b> Wrap felt around the lips and entrances. Cover the inside walls, rear stop and every edge that can touch the device. Keep felt out of the joint between flange and desk and clear of screw holes. Check for exposed corners, bunching and dragging. Make sure feet clear the ledges and ribs. Allow for the rear pad when locating the stop.</li>
+</ol>
+<h2>Before mounting</h2>
+<p>These are untested storage prototypes for powered-off laptops. Use a rated shelf for a computer that runs under the desk. Keep vents and ports unobstructed. No load rating or screw length has been established.</p>
+<p>The two-hole flange sits flat against the underside, facing away from the laptop. Rotate the same rail 180° around the vertical axis for the other side. Print on the flat end as supplied. The holes are 4.6 mm clearance holes. Verify your top material, thickness, inserts, frame and permitted fasteners first.</p>
+<p>Use a separate positive restraint across the open end. The stop only limits travel in one direction. Test with a dummy over a padded surface, including the full desk travel, before trusting any hardware. Check for creep, loose fasteners and worn felt. Keep cable slack away from moving parts.</p>
+<p>Mass figures assume solid PLA at 1.24 g/cm³. Actual material and time depend on your slicer settings. The viewer shows the bare print. Pads, hardware and restraints are separate.</p>
+<script src="parts.js"></script>
+<script>
+const by=id=>document.getElementById(id),can=document.querySelector('canvas'),ctx=can.getContext('2d')
+const menu=[
+['gauge','Fit gauge','27 × 36 × 14',6.9,'One test piece. Add pads to both jaws and the inside wall. Check the 26 mm opening with a dummy edge. This short sample cannot carry a laptop.'],
+['rail','Rail','41 × 31 × 44',17.7,'Four per bay, two per side. The lower ledge projects 17 mm inward. Space the rails away from feet and vents.'],
+['stop','Rear stop','24 × 26 × 32',9,'One per bay. Pad the vertical face. Position it where the device has a solid edge, away from plugs and hinge details.'],
+['guide','Cable saddle','42 × 20 × 5',3.5,'Pass a reusable strap through the 20 × 3 mm channel against the desktop. Use it to guide slack, never to suspend a power brick.'],
+['corner','Shelf locator','25 × 25 × 6',2,'A corner fence for a separate metal shelf. Pad its inside faces before fitting. It locates the case and carries no weight.']]
+let which=0,yaw=0,pitch=0,drag
+function reset(){yaw=-.55;pitch=.53;draw()}
+function choose(i){which=i;let [id,name,dims,g,desc]=menu[i]
+by('measure').textContent=dims+' mm · '+g+' g solid PLA'
+by('desc').textContent=desc;by('file').textContent='Download '+id+'.stl';by('file').href=id+'.stl'
+Array.from(by('choices').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));reset()}
+menu.forEach(([id,name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);by('choices').append(b)})
+function draw(){
+let w=can.width=can.clientWidth*2,h=can.height=can.clientHeight*2
+let [verts,tri]=parts[menu[which][0]],a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch)
+let vs=verts.map(([x,y,z])=>{if(which<3)[y,z]=[z,-y];let t=b*x+a*y;return [a*x-b*y,t*d-z*c,t*c+z*d]})
+let bounds=[0,1].map(k=>{let v=vs.map(p=>p[k]);return [Math.min(...v),Math.max(...v)]})
+let scale=.78*Math.min(w/(bounds[0][1]-bounds[0][0]),h/(bounds[1][1]-bounds[1][0]))
+let ps=vs.map(p=>p.map((n,i)=>i===2?n*scale:((n-(bounds[i][0]+bounds[i][1])/2)*scale+[w,h][i]/2)))
+let pixels=ctx.createImageData(w,h),depth=new Float32Array(w*h).fill(-1e6)
+for(let ids of tri){
+let [[x,y,z],[X,Y,Z],[u,v,t]]=ids.map(i=>ps[i]);X-=x;Y-=y;Z-=z;u-=x;v-=y;t-=z
+let nx=Y*t-Z*v,ny=Z*u-X*t,nz=X*v-Y*u
+if(Math.abs(nz)<.00001)continue
+let tone=.47+.53*Math.abs((-.4*nx-.72*ny+.56*nz)/Math.hypot(nx,ny,nz))
+let xmax=Math.min(w,Math.ceil(x+Math.max(0,X,u))),ymax=Math.min(h,Math.ceil(y+Math.max(0,Y,v)))
+for(let j=Math.max(0,Math.floor(y+Math.min(0,Y,v)));j<ymax;j++)
+for(let i=Math.max(0,Math.floor(x+Math.min(0,X,u)));i<xmax;i++){
+let l=((i-x)*v-(j-y)*u)/nz,r=((j-y)*X-(i-x)*Y)/nz
+if(l<-.000001||r<-.000001||l+r>1.000001)continue
+let k=j*w+i,f=z+l*Z+r*t;if(depth[k]>f)continue;depth[k]=f
+pixels.data[k*4]=35*tone;pixels.data[k*4+1]=151*tone;pixels.data[k*4+2]=137*tone;pixels.data[k*4+3]=255}}
+ctx.putImageData(pixels,0,0)}
+can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
+can.onlostpointercapture=()=>drag=null
+can.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.01;pitch=drag[3]+(e.clientY-drag[1])*.01;draw()}}
+can.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=(e.key==='ArrowRight')*.2-(e.key==='ArrowLeft')*.2;pitch+=(e.key==='ArrowDown')*.2-(e.key==='ArrowUp')*.2;draw()}}
+by('reset').onclick=reset;choose(0);new ResizeObserver(draw).observe(can)
+</script></html>
