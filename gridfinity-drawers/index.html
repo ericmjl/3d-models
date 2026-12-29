@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open drawer planner · Gridfinity</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,#1a3334);--dim:var(--muted-foreground,#506668);--line:var(--border,#c7d4d3);--green:#126d68;--radius:12px}
+@media(prefers-color-scheme:dark){:root{--ink:var(--foreground,#e7f4f0);--dim:var(--muted-foreground,#afc4c3);--line:var(--border,#425256);--green:#278079}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif)}
+main{max-width:980px;margin:auto}
+section{position:relative;border-radius:var(--radius);background:#eff3f2;color:#183f41;overflow:hidden;padding:16px}
+canvas{width:100%;height:410px;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+nav,header,footer,.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{font-size:13px}
+strong{font-weight:650}
+header strong{letter-spacing:.08em;font-size:11px}
+button,select,input{font:inherit;accent-color:var(--green);cursor:pointer}
+button,select{background:transparent;color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 11px}
+nav button{border-color:#bfd0cd;background:#ffffff70}
+button:hover,select:hover{border-color:var(--green)}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+footer{font-size:12px;color:#476162}
+article{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:16px 0}
+.row{margin:6px 0}
+input[type=number]{width:65px;color:inherit;background:transparent;border:1px solid var(--line);padding:4px;border-radius:5px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 0;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td button{padding:4px 5px}td button,td input{display:block;margin:3px 0;height:30px}td input{margin-left:auto}@media(max-width:420px){table{font-size:11px}td input[type=number]{width:52px}}
+td select{padding:5px 1px}
+input[type=range]{display:block;width:100%;margin:8px 0 12px}
+output,.number{font-variant-numeric:tabular-nums;font-weight:600}
+p{margin:6px 0;color:var(--dim);font-size:13px}
+aside{border-top:1px solid var(--line);padding:11px 0}
+a{color:inherit}
+@media(max-width:550px){article{grid-template-columns:1fr;gap:4px}canvas{height:310px}header{font-size:12px}footer{justify-content:center}nav button{padding:6px 9px}}
+</style>
+<main>
+<section>
+<header><strong>5 × 6 &nbsp; / &nbsp; GRIDFINITY</strong><span id="size"></span></header>
+<canvas aria-label="Rotate the 3D drawer stack by dragging, or select a view below"></canvas>
+<footer><nav id="views"><button aria-pressed="true">Angle</button><button>Front</button><button>Side</button><button>Top</button><button>Base</button></nav><span>Drag to rotate</span></footer>
+</section>
+<div class="row" style="margin-top:12px"><label><input type="checkbox" id="shelf" checked> Show Repair Tools shelf</label><button id="reset">Reset view &amp; settings</button></div>
+<p id="context"></p>
+<aside>
+<div class="row"><strong>12 in opening · 304.8 mm</strong><label>Baseplate lift <input id="rise" type="number" step="0.1" min="0" max="30" value="3"> mm</label></div>
+<p id="headroom" role="status"></p>
+<p>Measure lift from the bare shelf to the bottom of a seated foot. Use zero if you measured the opening from inside a grid cell.</p>
+</aside>
+<article>
+<div>
+<div class="row"><strong>Pull out a tray</strong><select aria-label="Active tray" id="tray"></select></div>
+<div class="row"><label for="pull">Extension</label><output id="travel"></output></div>
+<input type="range" id="pull" min="0" max="252" value="115">
+<div class="row"><button id="shut">Close all</button><button id="remove">Slide clear</button><button id="spread" aria-pressed="false">Explode</button></div>
+<p id="warning"></p>
+</div>
+<div>
+<div class="row"><label for="count"><strong>Stack layout</strong></label>
+<select id="count"><option value="5">5 · Pair tapes</option><option value="4">4 · Pair meters too</option><option value="6">6 · Separate</option></select></div>
+<p id="inside"></p>
+</div>
+</article>
+<aside>
+<div class="row"><label><input type="checkbox" id="load" checked> Show tools</label><select aria-label="Tool placement" id="place"><option>At the front</option><option>In the middle</option><option>At the back</option></select></div>
+
+</aside>
+<aside>
+<div class="row"><strong>Tier heights · bottom to top</strong><button id="auto">Fit all to objects</button></div>
+<p>Edit tool heights in mm. Select a tray name to pull it out. The tallest tool sets the tier height in 7 mm units (U).</p>
+<table><thead><tr><th>Tray</th><th>Height</th><th>Tier</th><th>Clear mm</th><th>Spare mm</th></tr></thead><tbody id="tiers"></tbody></table>
+<p>Each tier reserves 3 mm for the tray floor and 4 mm for the next shelf. Automatic sizing leaves at least 3 mm above the object. The open top uses the same rule so another tray can stack above it.</p>
+<p id="fit"></p><p>Widths and lengths are illustrative. The two tape heights are estimates from cropped photos. Check the driver length and pouch footprint before printing.</p>
+</aside>
+<aside>
+<div class="row"><strong>First prototype</strong><a href="drawers.zip" download>Download STLs and source</a></div>
+<p id="total"></p><details><summary style="cursor:pointer">Parts, print settings and assembly</summary>
+<p>The bottom frame has 29 Gridfinity feet. One front cell stays clear for your fingers. Each tray slides on a fixed shelf between side walls with 0.5 mm clearance per side. Reach through the cutout below the front edge to pull. The top is open. Closed dimensions exclude contents and the baseplate. Side and Base views hide the surrounding shelf. The small tabs align the next frame.</p>
+<p>Loose contents can slide off the front. Support extended trays by hand. The model shows positions only. It does not test tipping, strength or friction.</p>
+<p><a href="index.html" id="offline" download="drawer-planner.html">Save the offline planner</a> · <button id="save">Export layout (.obj)</button></p>
+<p>The OBJ is a simplified layout with separate pieces. Use the STL files below for printing. Print flat as supplied, one per plate. Estimates use Bambu Studio, X1 Carbon, PLA Basic, 0.4 mm nozzle and 0.20 mm Standard.</p>
+<p><a href="drawers.zip" download>Download all six STL designs and generator</a> · <a href="build.py" download>Parametric source</a></p>
+<table><thead><tr><th>Part</th><th>Qty</th><th>Size in mm</th><th>Each</th></tr></thead><tbody id="parts"></tbody></table>
+<p>Test one tray and one frame before printing repeats. Check sideways play, warping and finger access with the tool loaded. Seat each frame on the four tabs below. Keep the front 24 mm free for the finger hole. The trays pull completely free. Secure the stack against tipping and support one tray at a time.</p>
+<p>The standard set includes 5U, 7U, 9U and 11U frames. For another size, run <code>uv run build.py 8</code> with the needed unit count. Verify the new slice before printing.</p></details>
+</aside>
+</main>
+<script>
+const el=id=>document.getElementById(id), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+const controls=Object.fromEntries([...document.querySelectorAll('input,select')].map(e=>[e.id,e]))
+const {tray,pull,count,load,place,shelf,rise}=controls
+let yaw=.43, tilt=.21, exploded=false, active=1
+const colors={frame:0xe0e5df,foot:0xb6c9c5,tray:0x268b87,edge:0x44a6a0,amber:0xf1ad54,clay:0xd57758,sand:0xf5db9f,ink:0x405f70}
+let faces=[],part=''
+function face(a,b,c,color){faces.push([a,b,c,color,part])}
+// Each profile is a rounded rectangle in a horizontal plane.
+function profile(x,y,z,w,d,r,steps=4){
+ const v=[]
+ for(let j=0;j<4;j++)for(let i=0;i<=steps;i++){
+  let a=(j+i/steps)*Math.PI/2
+  v.push([x+(j===0||j===3?1:-1)*(w/2-r)+r*Math.cos(a),
+          y+(j<2?1:-1)*(d/2-r)+r*Math.sin(a),z])
+ }
+ return v
+}
+function solid(color,rings){
+ let n=rings[0].length, bottom=rings[0],top=rings.at(-1)
+ for(let i=0;i<n;i++){
+  let j=(i+1)%n
+  if(i>0&&j!==0){
+   face(bottom[0],bottom[j],bottom[i],color)
+   face(top[0],top[i],top[j],color)
+  }
+  for(let k=1;k<rings.length;k++){
+   let a=rings[k-1],b=rings[k]
+   face(a[i],a[j],b[j],color);face(a[i],b[j],b[i],color)
+  }
+ }
+}
+function box(color,x,y,z,w,d,h,r=1){
+ let b=Math.min(.42,r*.65,h*.28)
+ solid(color,[[0,b],[b,0],[h-b,0],[h,b]].map(([dz,s])=>profile(x,y,z+dz,w-2*s,d-2*s,r-s)))
+}
+function lift(){return Math.min(30,Math.max(0,+rise.value))}
+function surroundings(){
+ // Illustrative 10 by 6 shelf. The drawer occupies columns 3 through 7.
+ part='shelf'
+ let white=0xe0e5df,green=0xb7c934,dark=0x37434a
+ let base=lift()
+ box(white,21,0,-11-base,428,258,11,2)
+ // Show just the front edge of the upper shelf to keep the top tray visible.
+ box(white,21,-123,304.8-base,428,10,11,1)
+ for(let x=-168;x<=210;x+=42)for(let y=-105;y<=105;y+=42)
+  if(base>0)box(0xc3ceca,x,y,-base,41.5,41.5,base,2)
+ part='drill'
+ box(dark,-147,-34,0,78,118,37,6)
+ box(green,-147,-34,37,71,113,18,5)
+ box(green,-147,-24,55,43,54,99,8)
+ box(dark,-147,-54,117,32,18,27,4)
+ box(green,-147,-22,142,73,147,62,14)
+ box(dark,-147,-106,153,51,26,40,7)
+ box(dark,-147,-129,159,30,22,28,6)
+ part='case'
+ box(white,162,16,0,51,202,228,6)
+ box(0xdb8161,136,16,1,4,200,226,1.8)
+ for(let z of [42,155])box(0x839998,159,-87,z,28,9,26,3)
+}
+function suggested(h){return Math.max(4,Math.ceil((h+10)/7))}
+function initial(){
+ return [['Pouch',65.7,164,114],['Komelon',52,83,84],['Stanley',33,70,74],
+         ['Driver',34.7,36,212],['JAXWQ',34.3,65,170],['Bosch',24,42,106]]
+   .map(([name,h,w,d])=>({name,h,w,d}))
+}
+let tools=initial(),tiers=[]
+function group(){
+ const pairs=+count.value===6?[[1],[2]]:[[1,2]]
+ const meters=+count.value===4?[[4,5]]:[[4],[5]]
+ tiers=[[0],...pairs,[3],...meters].map(indices=>{
+  const contents=indices.map(i=>tools[i])
+  const h=Math.max(...contents.map(item=>item.h))
+  return {contents,h,u:suggested(h)}
+ })
+ table()
+}
+count.onchange=()=>{group();refresh()}
+function table(){
+ el('tiers').replaceChildren()
+ tiers.slice(0,+count.value).forEach((t,i)=>{
+  let tr=el('tiers').insertRow()
+  let names=tr.insertCell(),heights=tr.insertCell()
+  for(let tool of t.contents){
+   let button=document.createElement('button')
+   button.textContent=(i+1)+' · '+tool.name
+   button.onclick=()=>{active=i;tray.value=i;if(!+pull.value)pull.value=115;refresh()}
+   names.append(button)
+   let input=document.createElement('input')
+   input.type='number';input.min=1;input.max=270;input.step=.1;input.value=tool.h
+   input.setAttribute('aria-label',tool.name+' height in mm')
+   heights.append(input)
+   input.oninput=()=>{
+    if(input.value&&input.validity.valid){
+     tool.h=+input.value;t.h=Math.max(...t.contents.map(o=>o.h));t.u=suggested(t.h);units.value=t.u
+    }
+    refresh()
+   }
+  }
+  let units=document.createElement('select')
+  units.setAttribute('aria-label','Tier '+(i+1)+' in units')
+  for(let u=4;u<=40;u++)units.add(new Option(u+'U',u))
+  units.value=t.u
+  tr.insertCell().append(units)
+  tr.insertCell();tr.insertCell()
+  units.onchange=()=>{t.u=+units.value;refresh()}
+ })
+}
+el('auto').onclick=()=>{
+ tiers.forEach(t=>t.u=suggested(t.h))
+ table();refresh()
+}
+function model(){
+ faces=[]
+ let n=+count.value
+ let gap=exploded?35:0
+ let {frame,foot,tray:teal,edge,amber,clay,sand,ink}=colors
+ if(shelf.checked)surroundings()
+ part='feet'
+ for(let x=-84;x<=84;x+=42)for(let y=-105;y<=105;y+=42){
+  if(x===0&&y===-105)continue
+  solid(foot,[[0,.8],[.8,1.6],[2.6,1.6],[4.75,3.75]].map(([z,r])=>profile(x,y,z,34+2*r,34+2*r,r,2)))
+ }
+ // Raised base with two weight-saving pockets and a finger recess.
+ part='base'
+ box(frame,0,21,4.75,209.5,209.5,3.25,1.8)
+ for(let s of [-1,1]){
+  box(frame,s*62.875,-104.75,4.75,83.75,42,13.25,1.7)
+  box(frame,s*99.875,14,8,9.75,191,10,1)
+  for(let y of [-85,85])box(foot,s*101.25,y,18,3,19,2,.9)
+ }
+ box(frame,0,14,8,10,191,10,1)
+ box(frame,0,117.625,8,209.5,16.25,10,1)
+ box(frame,0,-82.625,8,209.5,2.25,10,.6)
+ let next=22+gap
+ for(let i=0;i<n;i++){
+  let z=next,t=4,p=7*tiers[i].u
+  next+=p+gap
+  part='frame_'+(i+1)
+  // A 42 mm square recess leaves space for a finger above the baseplate.
+  let width=195.5
+  box(frame,0,21,z-t,width,209.5,t,1.8)
+  for(let s of [-1,1]){
+   box(frame,s*(width+42)/4,-104.75,z-t,(width-42)/2,42,t,1.7)
+   let x=s*101.25
+   box(frame,x,0,z,7,251.5,p-4,2.5)
+   {
+    // Side strips under the upper walls leave two sockets for locating tabs.
+    box(frame,x,0,z-4,7,149,4,1)
+    for(let end of [-1,1]){
+     box(frame,x,end*110.625,z-4,7,30.25,4,1)
+     for(let side of [-1,1])box(frame,x+side*2.75,end*85,z-4,1.5,21,4,.45)
+    }
+   }
+   for(let y of [-85,85])box(foot,s*101.25,y,z+p-4,3,19,2,.9)
+  }
+  box(frame,0,122.75,z,195.5,6,p-4,1.5)
+  let offset=i===active?+pull.value:0
+  let y=-3-offset
+  part='tray_'+(i+1)
+  box(teal,0,y+11,z,194.5,222,3,1)
+  box(teal,0,y-119,z,194.5,6,3,1)
+  for(let s of [-1,1])box(teal,s*56.625,y-108,z,81.25,16,3,1)
+  for(let s of [-1,1])box(edge,s*96.25,y,z+3,2,244,13,.9)
+  box(edge,0,y+121,z+3,190.5,2,13,.9)
+  if(!load.checked)continue
+  let contents=tiers[i].contents
+  contents.forEach(({name,h:H,w,d},j)=>{
+   part='tool_'+name
+   let x=contents.length===1?0:j===0?-46:46
+   let cy=y-98+d/2+place.selectedIndex*(216-d)/2
+   let trim=Math.min(2,H/3),cap=z+3+H-trim
+   let body=name==='Pouch'?0x3a4047:name==='Bosch'?0x284954:0x31363d
+   if(name==='Driver'){
+    let mid=z+3+H/2
+    box(0xd0d5d5,x,cy+51,mid-H*.12,8,110,H*.24,3)
+    box(0xf5c423,x,cy-46,z+3,w-3,75,H,10)
+    for(let end of [-1,1])box(body,x,cy-46+end*48,z+3,w,21,H,6)
+    for(let side of [-1,1])box(0xaeb4b3,x+side*11,cy+22,mid-H*.12,6,19,H*.24,2)
+    return
+   }
+   let tape=name==='Stanley'||name==='Komelon'
+   box(body,x,cy,z+3,w,d,H-trim,tape?26:6)
+   if(tape){
+    box(name==='Stanley'?0xf5c423:0x97d348,x,cy,cap,w-5,d-5,trim*.55,29)
+    box(body,x,cy,cap+trim*.55,47,47,trim*.45,22)
+   }else if(name==='Pouch'){
+    box(0x505862,x,cy,cap,w,d,trim,7)
+    box(body,x,cy-23,cap+trim*.5,w,12,trim*.5,2)
+   }else{
+    box(0xa4bab7,x,cy+d*.2,cap,w*.8,d*.3,trim,2)
+    box(name==='Bosch'?0xc94036:0xd9dfda,x,cy-d*.07,cap,w*.42,12,trim,2)
+   }
+  })
+ }
+}
+// Orthographic projection and depth buffer. Larger depth is nearer the eye.
+function draw(){
+ const scale=Math.min(2,devicePixelRatio||1)
+ let w=canvas.width=Math.round(canvas.clientWidth*scale),h=canvas.height=Math.round(canvas.clientHeight*scale)
+ if(!w||!h)return
+ let im=ctx.createImageData(w,h),pixels=im.data,depth=new Float32Array(w*h).fill(-1e6)
+ let c=Math.cos(yaw),s=Math.sin(yaw),u=Math.sin(tilt),v=Math.cos(tilt)
+ let projected=new Map(),xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity
+ for(let f of faces)for(let i=0;i<3;i++){
+  let point=f[i]
+  if(projected.has(point))continue
+  let [x,y,z]=point,X=c*x+s*y,Y=(s*x-c*y)*u-z*v,Z=(s*x-c*y)*v+z*u
+  projected.set(point,[X,Y,Z])
+  xmin=Math.min(xmin,X);xmax=Math.max(xmax,X);ymin=Math.min(ymin,Y);ymax=Math.max(ymax,Y)
+ }
+ let k=.92*Math.min(w/(xmax-xmin),h/(ymax-ymin))
+ for(let a of projected.values()){
+  a[0]=w/2+k*(a[0]-(xmin+xmax)/2);a[1]=h/2+k*(a[1]-(ymin+ymax)/2);a[2]*=k
+ }
+ for(let [a,b,d,rgb] of faces){
+  let [x,y,z]=projected.get(a),[x1,y1,z1]=projected.get(b),[x2,y2,z2]=projected.get(d)
+  let dx=x1-x,dy=y1-y,dz=z1-z,ex=x2-x,ey=y2-y,ez=z2-z
+  let det=dx*ey-dy*ex
+  if(det>=-1e-7)continue
+  let nx=dz*ey-dy*ez,ny=dx*ez-dz*ex,nz=-det
+  let light=.76+.34*(-.45*nx-.76*ny+.46*nz)/Math.hypot(nx,ny,nz)
+  let R=(rgb>>16)*light,G=((rgb>>8)&255)*light,B=(rgb&255)*light
+  let left=Math.ceil(Math.min(x,x1,x2)),right=Math.max(x,x1,x2),end=Math.max(y,y1,y2)
+  for(let j=Math.ceil(Math.min(y,y1,y2));j<=end;j++)for(let i=left;i<=right;i++){
+   let m=((i-x)*ey-(j-y)*ex)/det,l=((j-y)*dx-(i-x)*dy)/det
+   if(m< -1e-7||l< -1e-7||l+m>1.0000001)continue
+   let id=j*w+i,Z=z+m*dz+l*ez
+   if(depth[id]>=Z)continue
+   depth[id]=Z
+   let q=id*4
+   pixels[q]=R;pixels[q+1]=G;pixels[q+2]=B;pixels[q+3]=255
+  }
+ }
+ // Soften inside corners where adjoining surfaces meet.
+ let r=Math.max(2,Math.round(3*k))
+ for(let j=r;j<h-r;j++)for(let i=r;i<w-r;i++){
+  let id=j*w+i,z=depth[id]
+  if(z===-1e6)continue
+  let f=1
+  for(let step of [1,-1,w,-w]){
+   let delta=depth[id+r*step]-z
+   if(delta>r*.8&&delta<35*k)f-=.09
+   if(Math.abs(depth[id+step]-z)>6*k)f-=.1
+  }
+  for(let a=0;a<3;a++)pixels[4*id+a]*=f
+ }
+ ctx.putImageData(im,0,0)
+}
+function estimates(){
+ const files={base:[227.16,17248,20],tray:[132.49,8821,16],5:[199.42,13475,37],7:[229.63,15440,51],9:[259.85,17406,65],11:[290.06,19366,79]}
+ const qty=new Map([['base',1],['tray',tiers.length]])
+ for(let t of tiers)qty.set(t.u,(qty.get(t.u)||0)+1)
+ let grams=0,seconds=0,missing=false
+ function time(s){let m=Math.round(s/60);return Math.floor(m/60)+'h '+m%60+'m'}
+ el('parts').replaceChildren()
+ for(let [key,n] of qty){
+  let row=el('parts').insertRow(),name=typeof key==='number'?'frame-'+key+'u':key
+  let cell=row.insertCell(),data=files[key]
+  cell.textContent=name
+  row.insertCell().textContent=n
+  row.insertCell().textContent=key==='tray'?'194.5 × 244 × 16':'209.5 × 251.5 × '+(data?data[2]:7*key+2)
+  if(!data){missing=true;row.insertCell().textContent='Generate';continue}
+  let a=document.createElement('a')
+  a.textContent=name+'.stl';a.href=name+'.stl';a.download=''
+  cell.replaceChildren(a)
+  grams+=n*data[0];seconds+=n*data[1]
+  row.insertCell().textContent=Math.round(data[0])+' g · '+time(data[1])
+ }
+ el('total').textContent=missing?'Custom frames need separate generation and slicing.':'Total for this layout · '+Math.round(grams)+' g · '+time(seconds)
+}
+function refresh(){
+ let n=+count.value,extension=+pull.value
+ let visible=tiers.slice(0,n),total=visible.reduce((sum,t)=>sum+t.u*7,20)
+ if(el('tiers').rows.length!==n)table()
+ let issues=[]
+ active=Math.min(active,n-1)
+ visible.forEach((t,i)=>{
+  let row=el('tiers').rows[i],clear=t.u*7-7,spare=clear-t.h
+  row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',active===i))
+  if([...row.querySelectorAll('input')].some(input=>!input.value||!input.validity.valid))issues.push('Tray '+(i+1)+' needs a height of 1–270 mm. Showing the last valid height.')
+  row.cells[3].textContent=clear
+  row.cells[4].textContent=spare.toFixed(1)
+  if(spare<3)issues.push('Tray '+(i+1)+' needs '+suggested(t.h)+'U for 3 mm clearance when stacked.')
+ })
+ if(tray.length!==n){
+  tray.replaceChildren(...Array.from({length:n},(v,i)=>new Option('Tray '+(i+1)+(i===0?' · bottom':i===n-1?' · top':''),i)))
+  tray.value=active
+ }
+ el('size').textContent='Closed · 209.5 × 251.5 × '+total+' mm'
+ el('context').textContent=shelf.checked?'Illustrative 10 × 6 grid. The stack uses columns 3–7. Drill and case sizes are estimates from the photo. The bar marks the shelf above. Hinge clearance is unknown.':''
+ let extra=load.checked?Math.max(0,...visible.map((t,i)=>25+t.h+visible.slice(0,i).reduce((sum,b)=>sum+b.u*7,0)-total)):0
+ let used=total+extra+lift(),free=304.8-used
+ el('headroom').textContent=rise.value===''||!rise.validity.valid?'Enter a lift from 0 to 30 mm in tenths of a millimeter.':used.toFixed(1)+' mm tall including the lift'+(extra?' and contents':'')+'. '+Math.abs(free).toFixed(1)+(free<0?' mm too tall.':' mm left above the assembled stack.')
+ el('headroom').style.fontWeight=free<5?'bold':'normal'
+
+ el('inside').textContent='Usable floor 190.5 × 242 mm. Tray '+(active+1)+' adds '+visible[active].u*7+' mm to the stack.'
+ el('travel').textContent=extension+' mm'
+ el('warning').textContent='Depth '+(251.5+Math.max(0,extension-.75))+' mm.'+(extension>0?' Support the tray by hand. It can slide completely out.':'')+(exploded?' Shown with 35 mm gaps.':'')
+ place.disabled=!load.checked
+ el('fit').textContent=issues.join(' ')||'Each object has at least 3 mm to spare vertically.'
+ estimates()
+ model();draw()
+}
+tray.onchange=()=>{active=+tray.value;refresh()}
+for(let field of [place,pull,load,shelf,rise])field.oninput=refresh
+el('shut').onclick=()=>{pull.value=0;exploded=false;el('spread').setAttribute('aria-pressed',false);refresh()}
+el('reset').onclick=()=>{
+ for(let f of [pull])f.value=f.defaultValue
+ active=1;tray.value=1;rise.value=3;count.value=5;tools=initial();group();load.checked=true;place.selectedIndex=0;shelf.checked=true
+ exploded=false;el('spread').setAttribute('aria-pressed',false);yaw=.43;tilt=.21;markView(0);refresh()
+}
+el('remove').onclick=()=>{pull.value=252;refresh()}
+el('spread').onclick=e=>{exploded=!exploded;e.target.setAttribute('aria-pressed',exploded);refresh()}
+const views=[...el('views').children]
+function markView(index){views.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))}
+views.forEach((button,i)=>button.onclick=()=>{
+ ;[yaw,tilt]=[[.43,.21],[0,0],[Math.PI/2,0],[0,Math.PI/2],[0,-Math.PI/2]][i]
+ if(i===4||i===2)shelf.checked=false
+ markView(i);refresh()
+})
+let drag=null
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,tilt]}
+canvas.onlostpointercapture=()=>drag=null
+canvas.onpointermove=e=>{
+ if(!drag)return
+ yaw=drag[2]-(e.clientX-drag[0])*.012
+ tilt=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag[3]+(e.clientY-drag[1])*.012))
+ markView(-1);draw()
+}
+el('save').onclick=()=>{
+ let rows=['# Gridfinity layout in millimetres, Z up. Concept only.'],last='',id=1
+ for(let [a,b,c,color,name] of faces){
+  if(name!==last){last=name;rows.push('o '+name)}
+  for(let v of [a,b,c])rows.push('v '+v.map(x=>x.toFixed(4)).join(' '))
+  rows.push('f '+[id,id+1,id+2].join(' '));id+=3
+ }
+ let link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/plain'}))
+ link.download='drawer-layout.obj';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+}
+if(location.hostname!=='ericmjl.github.io'){
+ let base=document.createElement('base')
+ base.href='https://ericmjl.github.io/3d-models/gridfinity-drawers/'
+ document.head.append(base)
+}
+group()
+if(location.protocol==='file:')el('offline').hidden=true
+else el('offline').href='https://ericmjl.github.io/3d-models/gridfinity-drawers/index.html'
+refresh()
+new ResizeObserver(draw).observe(canvas)
+</script>
+</html>
