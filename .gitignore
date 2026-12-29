@@ -13,3 +13,6 @@ node_modules/
 # images
 *.png
 *.jpg
+
+# Bambu Studio CLI reports
+result.json
