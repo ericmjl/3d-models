@@ -78,7 +78,7 @@ a{color:inherit}
 </aside>
 <aside>
 <div class="row"><strong>First prototype</strong><a href="drawers.zip" download>Download STLs and source</a></div>
-<p><a href="solid-drawers.3mf" download>Download the Bambu Studio project</a> · Six plates for the original five-tray layout. Print the tray five times, the 7U frame twice and every other plate once. The plate names list quantities. Planner changes do not alter this file.</p>
+<p><a href="solid-drawers.3mf" download>Download the Bambu Studio project</a> · Six plates for the original five-tray layout. Each part is turned 90° and shifted 9 mm toward the back of the X1 Carbon bed to clear the startup lines. Keep the saved placement. Print the tray five times, the 7U frame twice and every other plate once. The plate names list quantities. Planner changes do not alter this file.</p>
 <p id="total"></p><details><summary style="cursor:pointer">Parts, print settings and assembly</summary>
 <p>The bottom frame has 29 Gridfinity feet. One front cell stays clear for your fingers. Each tray slides on a fixed shelf between side walls with 0.5 mm clearance per side. Reach through the cutout below the front edge to pull. The top is open. Closed dimensions exclude contents and the baseplate. Side and Base views hide the surrounding shelf. The small tabs align the next frame.</p>
 <p>Loose contents can slide off the front. Support extended trays by hand. The model shows positions only. It does not test tipping, strength or friction.</p>
@@ -340,7 +340,7 @@ function draw(){
  ctx.putImageData(im,0,0)
 }
 function estimates(){
- const files={base:[227.16,17248,20],tray:[132.49,8821,16],5:[199.42,13475,37],7:[229.63,15440,51],9:[259.85,17406,65],11:[290.06,19366,79]}
+ const files={base:[227.17,17249,20],tray:[132.49,8776,16],5:[199.43,13472,37],7:[229.65,15437,51],9:[259.86,17397,65],11:[290.07,19367,79]}
  const qty=new Map([['base',1],['tray',tiers.length]])
  for(let t of tiers)qty.set(t.u,(qty.get(t.u)||0)+1)
  let grams=0,seconds=0,missing=false
