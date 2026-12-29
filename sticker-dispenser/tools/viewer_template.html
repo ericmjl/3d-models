@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bear Buddy sticker dispenser – 3D viewer</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #23415a; --accent: #2fa86a; --panel: rgba(255, 255, 255, 0.86); }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; color: var(--ink); }
+  body { background: linear-gradient(180deg, #e6f6ff 0%, #eafbe7 100%); }
+  #app { position: fixed; inset: 0; }
+  .panel { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    background: var(--panel); backdrop-filter: blur(6px); border-radius: 18px;
+    box-shadow: 0 6px 24px rgba(120, 60, 90, 0.18); padding: 12px 18px;
+    display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 18px;
+    background: var(--accent); color: white; cursor: pointer; min-width: 92px; }
+  button:hover { filter: brightness(1.05); }
+  input[type=range] { width: min(360px, 50vw); accent-color: var(--accent); }
+  label { display: flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; }
+  input[type=checkbox] { accent-color: var(--accent); width: 18px; height: 18px; }
+  .title { position: fixed; top: 14px; left: 18px; background: var(--panel); border-radius: 14px;
+    padding: 10px 14px; box-shadow: 0 4px 16px rgba(120, 60, 90, 0.12); max-width: 360px; }
+  .title h1 { font-size: 18px; margin: 0 0 4px; }
+  .title p { margin: 0; font-size: 13px; line-height: 1.4; }
+  #phase { font-weight: 700; min-width: 190px; text-align: center; }
+  /* "Get the files" control: a toggle at top-right, a panel that opens below it and is
+     sized by JS so it never reaches the playback controls at the bottom */
+  .dl-toggle { position: fixed; top: 14px; right: 14px; min-width: 0; padding: 9px 14px;
+    box-shadow: 0 4px 16px rgba(35, 65, 90, 0.18); z-index: 3; }
+  .dl-panel { position: fixed; top: 62px; right: 14px; width: min(300px, calc(100vw - 28px));
+    background: var(--panel); backdrop-filter: blur(6px); border-radius: 16px; z-index: 3;
+    box-shadow: 0 6px 24px rgba(35, 65, 90, 0.2); padding: 10px 12px; box-sizing: border-box;
+    overflow-y: auto; }
+  .dl-panel[hidden] { display: none; }
+  .dl-hint { margin: 2px 2px 8px; font-size: 12.5px; line-height: 1.35; }
+  .dl-hint.small { margin: 8px 2px 2px; font-size: 11.5px; opacity: 0.8; }
+  .dl-group { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    opacity: 0.7; margin: 8px 2px 4px; }
+  .dl-btn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 5px 0; padding: 9px 12px;
+    border-radius: 12px; background: #ffffff; color: var(--ink); border: 2px solid #cfe8f7;
+    font-weight: 700; text-align: left; min-width: 0; }
+  .dl-btn.main { background: var(--accent); color: white; border-color: var(--accent); }
+  .dl-btn .ext { margin-left: auto; font-size: 12px; font-weight: 600; opacity: 0.75; white-space: nowrap; }
+  .dl-btn:disabled { opacity: 0.6; }
+  #dlStatus { font-size: 12px; min-height: 1em; margin: 6px 2px 0; }
+  @media (max-width: 600px) {
+    .title { max-width: calc(100vw - 190px); padding: 8px 10px; left: 10px; top: 10px; }
+    .title h1 { font-size: 15px; }
+    .title p { font-size: 11.5px; }
+    .dl-toggle { top: 10px; right: 10px; }
+    .dl-panel { top: 56px; right: 10px; width: calc(100vw - 20px); }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div class="title">
+  <h1>🐻 Bear Buddy sticker dispenser</h1>
+  <p>Drag to orbit, scroll to zoom. Pull the liner tail and the next sticker peels off over the sharp front edge.</p>
+</div>
+<button id="dlToggle" class="dl-toggle" aria-expanded="false" aria-controls="dlPanel">📦 Get the files</button>
+<div id="dlPanel" class="dl-panel" hidden>
+  <p class="dl-hint">Tap a file, then choose an app (Files, Bambu Handy, your slicer…) from the share menu.</p>
+  <div id="dlList"></div>
+  <p id="dlStatus" role="status"></p>
+  <p class="dl-hint small">Bambu Handy won't open a .3mf from Files? Upload it to MakerWorld as a private model and print it from Handy.</p>
+</div>
+<div class="panel">
+  <button id="play">Pause</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation time">
+  <span id="phase">Pulling the liner…</span>
+  <label><input id="showRoll" type="checkbox" checked> Show roll</label>
+  <label><input id="ghost" type="checkbox"> See-through dispenser</label>
+</div>
+
+<script>
+// ---- data injected by tools/build_viewer.py --------------------------------
+// (a classic script, so the download buttons work even if the three.js CDN fails)
+const STL_B64 = /*STL_DATA*/{};
+const DOWNLOADS = /*DOWNLOADS*/[];
+// -----------------------------------------------------------------------------
+
+// "Get the files": share each file with the Web Share API so phones show the share
+// sheet ("Open in…", Files, Bambu Handy…); otherwise download it. Files are fetched
+// when the panel opens, because iOS only allows share() right after a tap, not after
+// a slow fetch. If fetching fails (page opened from file://), STLs are rebuilt from the
+// geometry embedded above; 3MFs fall back to a plain download link.
+(function () {
+  const toggle = document.getElementById("dlToggle");
+  const panel = document.getElementById("dlPanel");
+  const list = document.getElementById("dlList");
+  const status = document.getElementById("dlStatus");
+  const cache = new Map();
+
+  function embeddedFile(d) {
+    if (d.kind !== "stl" || !STL_B64[d.part]) return null;
+    const bin = atob(STL_B64[d.part]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], d.file, { type: d.mime });
+  }
+  function getFile(d) {
+    if (!cache.has(d.file)) {
+      // browsers refuse fetch() on file:// pages, so don't try (it only logs errors)
+      if (location.protocol === "file:") cache.set(d.file, Promise.resolve(embeddedFile(d)));
+      else cache.set(d.file, fetch(d.file, { cache: "no-cache" })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(b => new File([b], d.file, { type: d.mime }))
+        .catch(() => embeddedFile(d)));
+    }
+    return cache.get(d.file);
+  }
+  function download(href, name) {
+    const a = document.createElement("a");
+    a.href = href; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  async function deliver(d) {
+    status.textContent = "Getting " + d.file + "…";
+    const file = await getFile(d);
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: d.label });
+        status.textContent = "";
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") { status.textContent = ""; return; }   // user closed the sheet
+      }
+    }
+    if (file) {
+      const url = URL.createObjectURL(file);
+      download(url, d.file);
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } else {
+      download(d.file, d.file);
+    }
+    status.textContent = "Downloading " + d.file;
+  }
+
+  let group = null;
+  for (const d of DOWNLOADS) {
+    if (d.group !== group) {
+      group = d.group;
+      const h = document.createElement("div");
+      h.className = "dl-group"; h.textContent = group;
+      list.appendChild(h);
+    }
+    const b = document.createElement("button");
+    b.className = "dl-btn" + (d.main ? " main" : "");
+    b.innerHTML = `<span>${d.icon}</span><span>${d.label}</span><span class="ext">.${d.kind} · ${d.size}</span>`;
+    b.dataset.file = d.file;
+    b.addEventListener("click", () => deliver(d));
+    list.appendChild(b);
+  }
+
+  function fit() {   // keep the panel clear of the playback controls at the bottom
+    const controls = document.querySelector(".panel").getBoundingClientRect();
+    const top = panel.getBoundingClientRect().top || 62;
+    panel.style.maxHeight = Math.max(120, controls.top - top - 10) + "px";
+  }
+  toggle.addEventListener("click", () => {
+    const open = panel.hidden;
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "✖ Close" : "📦 Get the files";
+    if (open) { fit(); DOWNLOADS.forEach(getFile); }
+  });
+  window.addEventListener("resize", () => { if (!panel.hidden) fit(); });
+})();
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+
+// ---- data injected by tools/build_viewer.py (STL_B64 is in the script above) ----
+const P = /*PARAMS*/{};
+// -----------------------------------------------------------------------------
+
+// ---------- scene setup ----------
+const app = document.getElementById("app");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setClearColor(0x000000, 0);   // let the page gradient show through
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xfff4f8, 0xc9a7b5, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(180, 320, 140);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, near: 10, far: 900 });
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffe0ec, 0.6);
+fill.position.set(-200, 120, -150);
+scene.add(fill);
+
+const ground = new THREE.Mesh(new THREE.CircleGeometry(600, 64),
+  new THREE.ShadowMaterial({ opacity: 0.18 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Everything below lives in CAD coordinates: X = axle, Y = forward, Z = up (mm).
+const cad = new THREE.Group();
+cad.rotation.x = -Math.PI / 2;
+scene.add(cad);
+
+// camera: front-right, above.  CAD (x, y, z) -> three (x, z, -y)
+camera.position.set(190, 170, -250);
+controls.target.set(0, 45, -30);
+controls.update();
+
+// ---------- printed parts ----------
+function stlFromB64(b64) {
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  const geo = new STLLoader().parse(buf.buffer);
+  geo.computeVertexNormals();
+  return geo;
+}
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.0, ...extra });
+const baseMat = mat(0x5bb8f0);   // sky blue
+const baseMesh = new THREE.Mesh(stlFromB64(STL_B64.base), baseMat);
+baseMesh.castShadow = baseMesh.receiveShadow = true;
+cad.add(baseMesh);
+
+// the roll and the finned spool axle turn together about the axle line
+const pivot = new THREE.Group();
+pivot.position.set(0, 0, P.axle_z);
+cad.add(pivot);
+
+const axle = new THREE.Mesh(stlFromB64(STL_B64.axle), mat(0xffc93c));   // sunshine yellow
+axle.rotation.y = Math.PI / 2;
+axle.position.set(-(P.gap / 2 + P.cheek_t + P.journal_play / 2 + P.button_h), 0, 0);
+axle.castShadow = true;
+pivot.add(axle);
+
+// ---------- sticker roll (simplified) ----------
+const pitch = P.sticker_d + 3;                    // sticker spacing along the liner
+const R = P.sticker_d / 2;                        // sticker radius
+const nAround = Math.max(3, Math.round(Math.PI * P.roll_od / pitch));
+const rollR = nAround * pitch / (2 * Math.PI);    // roll radius chosen so stickers tile the outer wrap exactly
+const linerW = P.roll_width;
+const lt = 0.25;                                   // liner offset from surfaces (visual)
+const stickerLift = 0.35;                          // sticker thickness above the liner
+
+const rollGroup = new THREE.Group();
+pivot.add(rollGroup);
+function ringTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#f7f3ee"; g.fillRect(0, 0, 256, 256);
+  for (let r = 128; r > 0; r -= 5) { g.strokeStyle = r % 10 ? "#ece4dc" : "#e3d9cf"; g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); }
+  g.fillStyle = "#2fa86a"; g.beginPath(); g.arc(128, 26, 9, 0, 7); g.fill();   // marker dot shows rotation
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const coreOR = P.core_id / 2 + P.core_wall;
+{
+  const shape = new THREE.Shape(); shape.absarc(0, 0, rollR, 0, Math.PI * 2);
+  const hole = new THREE.Path(); hole.absarc(0, 0, coreOR, 0, Math.PI * 2, true); shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: linerW, bevelEnabled: false, curveSegments: 96 });
+  // planar UVs for the end faces
+  const pos = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (2 * rollR) + 0.5, pos.getY(i) / (2 * rollR) + 0.5);
+  const sideMat = mat(0xfbf8f4, { map: ringTexture() });
+  const wound = new THREE.Mesh(geo, sideMat);
+  wound.rotation.y = Math.PI / 2; wound.position.x = -linerW / 2;
+  wound.castShadow = true;
+  rollGroup.add(wound);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(coreOR, coreOR, linerW + 0.6, 64, 1, true),
+    mat(0xc89f74, { side: THREE.DoubleSide }));
+  core.rotation.z = Math.PI / 2;
+  rollGroup.add(core);
+  const coreIn = new THREE.Mesh(new THREE.CylinderGeometry(P.core_id / 2, P.core_id / 2, linerW + 0.6, 64, 1, true),
+    mat(0xe9e2d8, { side: THREE.BackSide }));
+  coreIn.rotation.z = Math.PI / 2;
+  rollGroup.add(coreIn);
+}
+
+// ---------- liner path (in the CAD Y-Z plane) ----------
+const C = new THREE.Vector2(0, P.axle_z);          // roll centre (y, z)
+const Q = new THREE.Vector2(P.wall_y0 + 2.2, P.deck_z + lt);
+const dQ = Q.clone().sub(C);
+const betaT = Math.atan2(dQ.y, dQ.x) + Math.acos((rollR + lt) / dQ.length());
+const T = C.clone().add(new THREE.Vector2(Math.cos(betaT), Math.sin(betaT)).multiplyScalar(rollR + lt));
+const E = new THREE.Vector2(P.edge_y, P.deck_z + lt);
+const pathPts = [
+  T, Q, E,
+  // down the rear face of the lower guide bar, round its 45-degree V underside
+  new THREE.Vector2(P.bar_y0 - lt, P.bar_z0 + P.guide_bar_h),
+  new THREE.Vector2(P.bar_y0 - lt, P.bar_z0 + P.guide_bar_w / 2),
+  new THREE.Vector2(P.bar_y0 + P.guide_bar_w / 2, P.bar_z0 - lt),
+  new THREE.Vector2(P.base_y1 - 8, P.base_h + lt),
+  new THREE.Vector2(P.base_y1 - 1.5, P.base_h - 0.8),
+  new THREE.Vector2(P.base_y1 + 1.5, P.base_h - 4),
+  new THREE.Vector2(P.base_y1 + 9, 5),
+  new THREE.Vector2(P.base_y1 + 22, 1.2),
+  new THREE.Vector2(P.base_y1 + 48, 0.6),
+];
+const cum = [0];
+for (let i = 1; i < pathPts.length; i++) cum.push(cum[i - 1] + pathPts[i].distanceTo(pathPts[i - 1]));
+const uE = cum[2];
+const pathLen = cum[cum.length - 1];
+
+// position + tangent + outward normal at arclength u (u < 0 = still wound on the roll)
+function pathAt(u, out) {
+  if (u < 0) {
+    const b = betaT - u / rollR;
+    const n = out.n.set(Math.cos(b), Math.sin(b));
+    out.p.copy(C).addScaledVector(n, rollR + lt);
+    out.t.set(Math.sin(b), -Math.cos(b));
+    return out;
+  }
+  let i = 1;
+  while (i < cum.length - 1 && cum[i] < u) i++;
+  const a = pathPts[i - 1], b = pathPts[i];
+  const segLen = cum[i] - cum[i - 1];
+  const f = Math.min((u - cum[i - 1]) / segLen, 1.5);
+  out.t.copy(b).sub(a).normalize();
+  out.n.set(-out.t.y, out.t.x);
+  out.p.copy(a).lerp(b, f);
+  return out;
+}
+const tmp = { p: new THREE.Vector2(), t: new THREE.Vector2(), n: new THREE.Vector2() };
+
+// liner ribbon with a moving "die-cut ghost circles" texture
+function linerTexture() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fdfbf6"; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "#e6dccf"; g.lineWidth = 4;
+  // 256 px along the liner = one pitch, 256 px across = the liner width
+  g.beginPath(); g.ellipse(128, 128, 256 * R / pitch, 256 * R / linerW, 0, 0, 7); g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+const linerTex = linerTexture();
+const linerMesh = (() => {
+  const step = 0.6, n = Math.ceil(pathLen / step) + 1;
+  const pos = new Float32Array(n * 2 * 3), uv = new Float32Array(n * 2 * 2), idx = [];
+  for (let i = 0; i < n; i++) {
+    const u = Math.min(i * step, pathLen);
+    pathAt(u, tmp);
+    for (let s = 0; s < 2; s++) {
+      const k = i * 2 + s;
+      pos.set([(s ? 1 : -1) * linerW / 2, tmp.p.x, tmp.p.y], k * 3);
+      uv.set([u / pitch, s], k * 2);
+    }
+    if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat(0xffffff, { map: linerTex, side: THREE.DoubleSide, roughness: 0.8 }));
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+})();
+cad.add(linerMesh);
+
+// pull arrow at the liner tail
+const arrow = new THREE.Mesh(new THREE.ConeGeometry(4, 10, 24), mat(0x2fa86a, { emissive: 0x0b3a20 }));
+cad.add(arrow);
+
+// ---------- stickers ----------
+const designs = [
+  { bg: "#ffc93c", text: "YAY!", face: "#6b4226" },
+  { bg: "#8fd3f4", text: "WOW!", face: "#2d5d7b" },
+  { bg: "#b5e48c", text: "SUPER!", face: "#3a5a40" },
+  { bg: "#ffa94d", text: "GREAT!", face: "#7a3a10" },
+  { bg: "#cdb4db", text: "★ 1 ★", face: "#4a3b6b" },
+];
+function stickerTexture(d) {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#ffffff"; g.beginPath(); g.arc(128, 128, 127, 0, 7); g.fill();
+  g.fillStyle = d.bg; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.fill();
+  g.fillStyle = d.face;
+  g.beginPath(); g.arc(92, 96, 12, 0, 7); g.arc(164, 96, 12, 0, 7); g.fill();
+  g.lineWidth = 9; g.lineCap = "round"; g.strokeStyle = d.face;
+  g.beginPath(); g.arc(128, 112, 34, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+  g.fillStyle = "rgba(255,140,90,0.5)";
+  g.beginPath(); g.arc(70, 128, 13, 0, 7); g.arc(186, 128, 13, 0, 7); g.fill();
+  g.fillStyle = d.face; g.font = "bold 38px ui-rounded, system-ui, sans-serif"; g.textAlign = "center";
+  g.fillText(d.text, 128, 205);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+const stickerMats = designs.map(d => new THREE.MeshStandardMaterial({
+  map: stickerTexture(d), transparent: true, alphaTest: 0.02, roughness: 0.35, side: THREE.DoubleSide }));
+const GRID = 18;
+const stickerGeoTemplate = new THREE.PlaneGeometry(P.sticker_d, P.sticker_d, GRID, GRID);
+// keep only vertices' local coords (a = along the liner, b = across; b is negated so text isn't mirrored)
+const localA = [], localB = [];
+{ const p = stickerGeoTemplate.attributes.position; for (let i = 0; i < p.count; i++) { localA.push(p.getY(i)); localB.push(-p.getX(i)); } }
+// alpha: make the square plane round via the texture's transparent corners
+function circleAlphaMats() {
+  for (const m of stickerMats) {
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(32, 32, 31.5, 0, 7); g.fill();
+    m.alphaMap = new THREE.CanvasTexture(c);
+  }
+}
+circleAlphaMats();
+
+const POOL = nAround + Math.ceil(uE / pitch) + 4;
+const pool = [];
+for (let i = 0; i < POOL; i++) {
+  const g = stickerGeoTemplate.clone();
+  const m = new THREE.Mesh(g, stickerMats[0].clone());
+  m.castShadow = true; m.frustumCulled = false;
+  cad.add(m); pool.push(m);
+}
+
+// sparkles when a sticker comes free
+const sparkles = [];
+const starShape = new THREE.Shape();
+for (let i = 0; i < 10; i++) {
+  const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 1.6 : 4;
+  i ? starShape.lineTo(r * Math.cos(a), r * Math.sin(a)) : starShape.moveTo(r * Math.cos(a), r * Math.sin(a));
+}
+for (let i = 0; i < 6; i++) {
+  const s = new THREE.Mesh(new THREE.ShapeGeometry(starShape),
+    new THREE.MeshBasicMaterial({ color: [0xffc93c, 0x2fa86a, 0x5bb8f0][i % 3], transparent: true, side: THREE.DoubleSide }));
+  s.rotation.x = Math.PI / 2;
+  cad.add(s); sparkles.push(s);
+}
+
+// ---------- animation ----------
+const CYCLE = 3.2;          // seconds per sticker
+const N_CYCLES = 4;         // the slider covers this many stickers
+const PULL = 0.62;          // fraction of a cycle spent pulling the liner
+const u0 = uE + 0.55 * R - pitch;   // centre of sticker 0 at the start
+const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+
+let showRoll = true;
+
+function placeSticker(mesh, uc, lift) {
+  const pos = mesh.geometry.attributes.position;
+  const protrude = Math.max(0, uc + R - uE);
+  const tilt = Math.min(protrude * 0.006, 0.16);          // detached part curls up slightly
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  const pivotY = E.x, pivotZ = E.y + stickerLift;
+  const rot = lift ? -0.55 * ease(lift) : 0;
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+  const dy = lift ? 18 * ease(lift) : 0, dz = lift ? 42 * ease(lift) : 0;
+  for (let i = 0; i < pos.count; i++) {
+    const uv_ = uc + localA[i];
+    let y, z;
+    if (uv_ > uE) {                     // past the peel edge: keeps going straight, liner turns away
+      const d = uv_ - uE;
+      y = E.x + d * ct; z = E.y + stickerLift + d * st;
+    } else {
+      pathAt(uv_, tmp);
+      y = tmp.p.x + tmp.n.x * stickerLift; z = tmp.p.y + tmp.n.y * stickerLift;
+    }
+    if (lift) {                          // lift off: rotate nose-up about the edge, then rise
+      const ry = y - pivotY, rz = z - pivotZ;
+      y = pivotY + ry * cr + rz * sr + dy;
+      z = pivotZ - ry * sr + rz * cr + dz;
+    }
+    pos.setXYZ(i, localB[i], y, z);
+  }
+  pos.needsUpdate = true;
+  mesh.geometry.computeVertexNormals();
+}
+
+const phaseEl = document.getElementById("phase");
+function render(time) {
+  const total = CYCLE * N_CYCLES;
+  const tt = ((time % total) + total) % total;
+  const c = Math.floor(tt / CYCLE);
+  const f = (tt - c * CYCLE) / CYCLE;
+  const pullF = ease(Math.min(f / PULL, 1));
+  const s = (c + pullF) * pitch;                       // liner travel (mm)
+  const lift = f > PULL ? (f - PULL) / (1 - PULL) : 0;
+
+  pivot.rotation.x = -s / rollR;                       // roll turns as the liner leaves it
+  linerTex.offset.x = -s / pitch;
+
+  let used = 0;
+  for (let k = c; k < c + POOL && used < pool.length; k++) {
+    const uc = u0 + s - k * pitch;
+    if (uc < -2 * Math.PI * rollR) break;              // deeper than the outer wrap
+    if (!showRoll && uc - R < 0) continue;
+    const m = pool[used++];
+    m.visible = true;
+    m.material.map = stickerMats[((k % designs.length) + designs.length) % designs.length].map;
+    const isLeaving = k === c && lift > 0;
+    placeSticker(m, uc, isLeaving ? lift : 0);
+    m.material.opacity = isLeaving ? 1 - smooth(0.7, 1, lift) : 1;
+  }
+  for (let i = used; i < pool.length; i++) pool[i].visible = false;
+
+  // sparkles
+  sparkles.forEach((sp, i) => {
+    const a = (i / sparkles.length) * Math.PI * 2 + c;
+    const r = 8 + 26 * ease(lift);
+    sp.visible = lift > 0.05;
+    sp.position.set(Math.cos(a) * r, E.x + 14 + Math.sin(a) * r * 0.6, E.y + 18 + 30 * lift);
+    sp.scale.setScalar(0.4 + 0.9 * Math.sin(Math.PI * Math.min(lift * 1.2, 1)));
+    sp.material.opacity = 1 - smooth(0.6, 1, lift);
+  });
+
+  // pull arrow on the tail
+  pathAt(pathLen - 6, tmp);
+  const pulling = f < PULL;
+  arrow.visible = pulling;
+  arrow.position.set(0, tmp.p.x + tmp.t.x * (6 + 6 * pullF), tmp.p.y + 6 + tmp.t.y * 6);
+  arrow.rotation.set(0, 0, 0);
+  arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, tmp.t.x, tmp.t.y));
+
+  phaseEl.textContent = pulling ? "Pulling the liner…" : (lift < 0.7 ? "Sticker peels off! ✨" : "Ready for the next one");
+}
+
+// ---------- UI ----------
+const playBtn = document.getElementById("play");
+const scrub = document.getElementById("scrub");
+let playing = true, animTime = 0, last = performance.now();
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; };
+scrub.oninput = () => { animTime = scrub.value / 1000 * CYCLE * N_CYCLES; playing = false; playBtn.textContent = "Play"; };
+document.getElementById("showRoll").onchange = e => { showRoll = e.target.checked; rollGroup.visible = showRoll; };
+document.getElementById("ghost").onchange = e => {
+  const g = e.target.checked;
+  baseMat.transparent = g; baseMat.opacity = g ? 0.28 : 1; baseMat.depthWrite = !g; baseMat.needsUpdate = true;
+  baseMesh.castShadow = !g;
+};
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+// test hook for headless screenshots: window.viewer.setTime(seconds)
+window.viewer = {
+  setTime(t) { animTime = t; playing = false; playBtn.textContent = "Play"; },
+  setGhost(v) { const el = document.getElementById("ghost"); el.checked = v; el.onchange({ target: el }); },
+  setRoll(v) { const el = document.getElementById("showRoll"); el.checked = v; el.onchange({ target: el }); },
+  camera, controls, cycle: CYCLE, cycles: N_CYCLES, ready: true,
+};
+
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  if (playing) animTime = (animTime + (now - last) / 1000) % (CYCLE * N_CYCLES);
+  last = now;
+  scrub.value = Math.round(animTime / (CYCLE * N_CYCLES) * 1000);
+  render(animTime);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
