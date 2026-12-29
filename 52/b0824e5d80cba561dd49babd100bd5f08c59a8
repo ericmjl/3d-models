@@ -1,0 +1,49 @@
+sticker-dispenser/build.sh
+  s_6e6b220d81b9eb::t_d397465798ed9d 1-32
+sticker-dispenser/tools/viewer_template.html
+  s_6e6b220d81b9eb::t_152c6234ebc146 1-27,55-68,76-82,102,180-184,186-575
+  s_6e6b220d81b9eb::t_dc1a95a408d769 28-54,69-75,83-101,103-111,115-179,185
+  s_6e6b220d81b9eb::t_52d708a3d4dd3f 112-114
+sticker-dispenser/OPTIMIZE_RESULTS.md
+  s_6e6b220d81b9eb::t_655f1e31d80bb9 1-160,167-214
+  s_6e6b220d81b9eb::t_ebc68b80813786 161-166
+sticker-dispenser/tools/support_tops.py
+  s_6e6b220d81b9eb::t_b132b54ca0b932 1-43
+sticker-dispenser/tools/overhangs.py
+  s_6e6b220d81b9eb::t_7b17a36204d7d9 1-29
+sticker-dispenser/tools/slice_report.py
+  s_6e6b220d81b9eb::t_07cdb01e96a2af 1-30,38,44-63,65-124,126-128,130,132-134,138-184,186-203,205-211,216-235,238-242,244-248,256-263
+  s_6e6b220d81b9eb::t_3e2bc4b822b4e4 31-37,136-137,185,236-237,243
+  s_6e6b220d81b9eb::t_29bb5807e8a777 39-43,125,129,131,135,249-255
+  s_6e6b220d81b9eb::t_df42b2eab3327a 64,204,212-215
+sticker-dispenser/tools/check_viewer.py
+  s_6e6b220d81b9eb::t_52d708a3d4dd3f 1-61,66-108
+  s_6e6b220d81b9eb::t_614466160ec937 62-65
+sticker-dispenser/tools/build_viewer.py
+  s_6e6b220d81b9eb::t_587290c397bd3b 5-6,33-37,39-40,48-71,73
+  s_6e6b220d81b9eb::t_d397465798ed9d 1-4,7-32,38,41-47,72
+sticker-dispenser/tools/make_3mf.py
+  s_6e6b220d81b9eb::t_d397465798ed9d 1-23
+sticker-dispenser/DIMENSIONS.md
+  s_6e6b220d81b9eb::t_90fd4b2899c554 1-75
+sticker-dispenser/OPTIMIZE.md
+  s_6e6b220d81b9eb::t_ca0c853becf741 1-18
+sticker-dispenser/VIEWER_DOWNLOADS.md
+  s_6e6b220d81b9eb::t_3946e0d0e7740a 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "52b0824e5d80cba561dd49babd100bd5f08c59a8",
+  "prompts": {},
+  "sessions": {
+    "s_6e6b220d81b9eb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0df831f7-ca54-4f39-b373-21915478d89c",
+        "model": "unknown"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
