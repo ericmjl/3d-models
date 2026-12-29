@@ -1,0 +1,19 @@
+gridfinity-drawers/index.html
+  s_b0278f982c4e39::t_b9cea517392f5f 81,343
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7b53c2560d3f670d46a621a51c257ce128724cbb",
+  "prompts": {},
+  "sessions": {
+    "s_b0278f982c4e39": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c2f3-2a05-7ff0-bb18-75031807022a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
