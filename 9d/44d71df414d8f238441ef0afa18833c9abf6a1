@@ -1,0 +1,41 @@
+cereal-rack/build.sh
+  s_0265381b05f056::t_55d7a32cba1c9e 1-9
+cereal-rack/channel.stl
+  s_0265381b05f056::t_9a099a04789a5c 1-198
+cereal-rack/deck.stl
+  s_0265381b05f056::t_d28cb598e4bb06 1-1934
+cereal-rack/index.html
+  s_0265381b05f056::t_01b196a0b8b799 1-99
+cereal-rack/link.stl
+  s_0265381b05f056::t_01ddc5e91ab42c 1-198
+cereal-rack/models.js
+  s_0265381b05f056::t_ad37bb1ffcab75 1
+cereal-rack/rack.scad
+  s_0265381b05f056::t_ef5ac623b1212a 1-77
+cereal-rack/side.stl
+  s_0265381b05f056::t_6e6e804ec0cf34 1-534
+cereal-rack/tongue.stl
+  s_0265381b05f056::t_141128c61561bf 1-86
+cereal-rack/verify.py
+  s_0265381b05f056::t_ad14d742d10dde 1-45
+cereal-rack/width.stl
+  s_0265381b05f056::t_42edad452d79cb 1-198
+index.html
+  s_0265381b05f056::t_63ad06ac770706 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9d44d71df414d8f238441ef0afa18833c9abf6a1",
+  "prompts": {},
+  "sessions": {
+    "s_0265381b05f056": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba0b-24d9-71f3-8700-9fbdebcd849a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
