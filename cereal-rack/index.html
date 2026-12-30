@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filament library · Ten cereal containers</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;font:14px/1.5 var(--font-sans,system-ui);color:var(--foreground,#193934)}.row,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.row{justify-content:space-between;margin:10px 0}button{background:transparent}button,a,input{color:inherit;font:inherit}button,a{border:1px solid var(--border,#b3c4bd);border-radius:7px;text-decoration:none;padding:7px 10px;font-weight:550;cursor:pointer}button[aria-pressed=true],a.main{color:white;background:#14695d;border-color:#14695d}button:hover,a:hover{border-color:#52ada0}.scene{position:relative;border-radius:14px;background:radial-gradient(#faf9f3,#dfeae7);color:#193934;overflow:hidden}canvas{display:block;width:100%;height:clamp(335px,56vw,510px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.tag,#hint{position:absolute;left:14px;pointer-events:none}.tag{top:12px;letter-spacing:.05em;font:600 12px monospace}#hint{bottom:10px;font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;gap:10px}.stats b{font:normal 27px Georgia,serif;display:block}.stats small{opacity:.82}label{display:block;font-size:12px}input{display:block;padding:6px;background:transparent;border:1px solid #96ada7;width:83px;border-radius:5px}details{border-top:1px solid var(--border,#b3c4bd);padding:10px 0}summary{cursor:pointer;font-weight:600}p{max-width:78ch;margin:10px 0}#result{border-left:3px solid #be854b;padding-left:10px}.links{margin:12px 0}#home{margin:16px 0}#home a{border:0;padding:0}h1{font:normal 38px Georgia;margin:12px 0}
+@media(max-width:580px){button,a{font-size:12px;padding:6px 8px}.stats b{font-size:20px}.stats small{font-size:11px}}
+</style>
+<div id="home"><a href="../">← 3D Models</a><h1>Filament library</h1><p>Five freestanding bays for ten lidded cereal containers. Each upper container rests on the rack so you can remove the lower one independently.</p></div>
+<div class="row"><nav id="buttons"></nav><button id="reset">Reset angle</button></div>
+<div class="scene"><canvas tabindex="0" aria-label="Rotatable prototype. Drag or use arrow keys."></canvas><span id="tag" class="tag"></span><span id="hint">Drag to rotate · Dimensions in mm</span></div>
+<div class="stats"><div><b>730 mm</b><small>28.7″ total width</small></div><div><b id="depth"></b><small>Depth with lids</small></div><div><b id="height"></b><small>Loaded height</small></div></div>
+<nav><label>Clear counter width<input id="width" type="number" min="1" placeholder="mm"></label><label>Widest latch<input id="cw" type="number" min="50" max="200" value="115"></label><label>Box depth<input id="cd" type="number" min="120" max="360" value="244"></label><label>Box height<input id="ch" type="number" min="150" max="360" value="244"></label></nav>
+<p id="result"></p>
+<p>Prototype only. Measure with the lid locked. The rack has fixed 120 × 256 mm openings. Inputs change the containers in the preview, not the downloadable parts. Leave additional space to grip the containers and open the printer.</p>
+<details><summary>Test one bay before loading filament</summary>
+<p>1. Pass the 120 mm gauge over the widest closed latch. Print the short channel and tongue. Check that the tongue seats 18 mm deep without cracking or rocking. The stock socket has 0.6 mm total clearance in each direction.</p>
+<p>2. Print two decks and two side frames flat as supplied. Check long parts for bowing. Seat both frames in the bottom channels. Turn the second deck upside down and press evenly over the two top edges. Confirm all four edges seat fully. The side panels lift out. For a row, push one orange bow-tie link into each shared seam from the front and back on both decks. Each seam uses four links. Test two bays before making five. The links join adjacent decks, not the vertical panels.</p>
+<p>3. Use a level counter away from the edge. Test with empty containers, then a substitute load below before adding weight above. Check the socket fit and press the shelf gently from the side. The X braces run front to back only. Check for sideways movement, tipping, frame spread and sag with the lower container removed. The upper surface has no retaining lip. Do not use a loaded upper level until stability is verified. Stop if the frame rocks or the base slides. Do not stack bays or lift them loaded. No physical load test has been performed.</p>
+<p>4. Keep heavier spools below. Slide lower bins forward with one hand steadying the frame. Lift upper bins with two hands. Leave clearance around printer vents, door and lid. The ten-container configuration needs ten decks and ten side frames plus 16 links. All parts are printed. No hardware or wall attachment is included.</p></details>
+<div id="files"><nav class="links"><a class="main" href="rack.zip" download>All files</a><a href="rack.scad" download>OpenSCAD</a></nav><div id="list"></div><p>Mass is the calculated volume of solid PLA at 1.24 g/cm³. A slicer with partial infill will usually estimate less. Check your chosen profile before printing.</p></div>
+<script src="models.js"></script><script>
+const by=id=>document.getElementById(id),can=document.querySelector('canvas'),ctx=can.getContext('2d')
+let which=0,yaw,pitch,drag
+const modes=['All ten','Pull one out','Bare rack','Exploded bay','Test pieces']
+const palette=['#4777ac','#e2bc44','#b14453','#39645f','#323d49','#db7a8d','#eee2cc','#527265','#b48561','#7b96bb']
+const dims={link:"18 × 8 × 17",width:'146 × 18 × 17',tongue:'35.4 × 55 × 6',channel:'13 × 44 × 36',deck:'146 × 236 × 36',side:'227.4 × 232 × 6'}
+for(let n in dims){let node=document.createElement('div');node.className='row';node.innerHTML='<a download href="'+n+'.stl">'+n+'.stl</a><span>'+dims[n]+' mm · '+meshes[n][2]+' g</span>';by('list').append(node)}
+function reset(){yaw=.42;pitch=.29;draw()}
+modes.forEach((m,i)=>{let el=document.createElement('button');el.textContent=m;el.onclick=()=>{which=i;reset()};by('buttons').append(el)})
+let verts,tri,colors
+function add(points,indices,color){
+ let k=verts.length,values=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16))
+ verts.push(...points);for(let t of indices){tri.push(t.map(n=>n+k));colors.push(values)}
+}
+function part(name,move,color){let [v,f]=meshes[name];add(v.map(move),f,color)}
+function box(x,y,z,w,d,h,c){
+ let p=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]]
+ add([z,z+h].flatMap(t=>p.map(([a,b])=>[a,b,t])),[[0,1,2],[0,2,3],[4,5,6],[4,6,7],...[0,1,2,3].flatMap(i=>{let j=(i+1)%4;return [[i,j,i+4],[i+4,j,j+4]]})],c)}
+function draw(){
+ let val=(id,def)=>{let el=by(id);return el.value&&el.checkValidity()?+el.value:def}
+ let W=val('cw',115),D=val('cd',244),H=val('ch',244),A=val('width',0)
+ by('depth').textContent=Math.max(D,236)+' mm';by('height').textContent=(268+H)+' mm'
+ let msg=[]
+ if(A)msg.push(A<730?'Only '+Math.floor(A/146)+' complete bays fit in this run. You need '+(730-A)+' mm more for five.':(A-730)+' mm left across the run before allowing for clearance.')
+ else msg.push('Enter the usable width beside the printer in mm.')
+ msg.push('Lower opening leaves '+(120-W).toFixed(1)+' mm across and '+(256-H).toFixed(1)+' mm above the lid.')
+ if(W>=120||H>=256)msg.push('Too tight. Resize before printing.')
+ if(D>236)msg.push('Centered lid projects '+((D-236)/2).toFixed(1)+' mm at each end. Verify full bottom support.')
+ by('result').textContent=msg.join(' ')
+ Array.from(by('buttons').children).forEach((el,i)=>el.setAttribute('aria-pressed',which===i))
+ by('tag').textContent=['5 × 2   /   COUNTERTOP','LOWER BIN   /   REMOVED','PRINTED FRAMES   /   NO BINS','2 DECKS + 2 SIDES','WIDTH GAUGE + JOINT SAMPLE'][which]
+ verts=[];tri=[];colors=[]
+ let teal='#247e75',edge='#235456'
+ if(which===4){
+ part('link',([x,y,z])=>[x+84,-y-14,z],'#df9140');part('width',([x,y,z])=>[x,70-y,z],teal);part('channel',([x,y,z])=>[x+10,-y,z],edge)
+ part('tongue',([x,y,z])=>[z+34,-x-4,y+18],'#d38b4a')
+ }else for(let i=0;i<(which===3?1:5);i++){
+ let X=i*146,b=which===3?64:0
+ part('deck',([x,y,z])=>[X+x,236-y,z-b],teal)
+ if(which<3&&i>0)for(let y of [17,236])for(let z of [9,259])part('link',([u,v,w])=>[X+u,y-w,z+v],'#df9140')
+ part('deck',([x,y,z])=>[X+x,y,268-z+b],teal)
+ for(let q of [0,1])part('side',([x,y,z])=>[X+3.5+q*133+z+(2*q-1)*b*.6,231.7-x,18+y],edge)
+ if(which<2)for(let j=0;j<2;j++){
+ let cx=X+73,y=118+(which===1&&i===2&&!j?D+30:0),z=j?268:6,c=palette[i+j*5]
+ let x=cx-W/2,front=y+D/2
+ box(x+6,y-D/2+6,z,W-12,D-12,H-12,'#d8e3e1')
+ box(x+10,front-5,z+13,W-20,2,H-42,c)
+ box(x+8,front-2,z+11,4,2,H-36,'#f5f6ef');box(x+W-12,front-2,z+11,4,2,H-36,'#f5f6ef')
+ box(x+13,front-2,z+14,W-26,2,9,'#dfa563')
+ box(x,y-D/2,z+H-13,W,D,13,'#faf9ed')
+ box(cx-20,front-5,z+H-26,40,5,19,'#9db5af')
+ box(cx-21,front-1,z+H*.46,42,1,20,'#fffaf0')
+ box(cx-14,front+.1,z+H*.46+8,28,.4,4,'#375454')}}
+let w=can.width=can.clientWidth*2,h=can.height=can.clientHeight*2
+let a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch)
+let vs=verts.map(([x,y,z])=>{let t=b*x+a*y;return [a*x-b*y,t*d-z*c,t*c+z*d]})
+let bounds=[0,1].map(k=>{let v=vs.map(p=>p[k]);return [Math.min(...v),Math.max(...v)]})
+let scale=.82*Math.min(w/(bounds[0][1]-bounds[0][0]),h/(bounds[1][1]-bounds[1][0]))
+let ps=vs.map(p=>p.map((n,i)=>i===2?n*scale:((n-(bounds[i][0]+bounds[i][1])/2)*scale+[w,h][i]/2)))
+let pixels=ctx.createImageData(w,h),depth=new Float32Array(w*h).fill(-1e6)
+let fi=0;for(let ids of tri){let color=colors[fi++];
+let [[x,y,z],[X,Y,Z],[u,v,t]]=ids.map(i=>ps[i]);X-=x;Y-=y;Z-=z;u-=x;v-=y;t-=z
+let nx=Y*t-Z*v,ny=Z*u-X*t,nz=X*v-Y*u
+if(Math.abs(nz)<.00001)continue
+let tone=.68+.32*Math.abs((-.35*nx-.85*ny+.4*nz)/Math.hypot(nx,ny,nz))
+let xmax=Math.min(w,Math.ceil(x+Math.max(0,X,u))),ymax=Math.min(h,Math.ceil(y+Math.max(0,Y,v)))
+for(let j=Math.max(0,Math.floor(y+Math.min(0,Y,v)));j<ymax;j++)
+for(let i=Math.max(0,Math.floor(x+Math.min(0,X,u)));i<xmax;i++){
+let l=((i-x)*v-(j-y)*u)/nz,r=((j-y)*X-(i-x)*Y)/nz
+if(l<-.000001||r<-.000001||l+r>1.000001)continue
+let k=j*w+i,f=z+l*Z+r*t;if(depth[k]>f)continue;depth[k]=f
+pixels.data[k*4]=color[0]*tone;pixels.data[k*4+1]=color[1]*tone;pixels.data[k*4+2]=color[2]*tone;pixels.data[k*4+3]=255}}
+ctx.putImageData(pixels,0,0)}
+can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
+can.onlostpointercapture=()=>drag=null
+can.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.01;pitch=drag[3]+(e.clientY-drag[1])*.01;draw()}}
+can.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=(e.key==='ArrowRight')*.2-(e.key==='ArrowLeft')*.2;pitch+=(e.key==='ArrowDown')*.2-(e.key==='ArrowUp')*.2;draw()}}
+by('reset').onclick=reset;document.querySelectorAll('input').forEach(e=>e.oninput=draw);reset();new ResizeObserver(draw).observe(can)
+</script></html>
