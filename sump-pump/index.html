@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does a sump pump run in bursts?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--foreground,#142e42)}
+main{max-width:1130px;margin:4% auto}
+header{padding:0 2% 22px}
+h1{font-size:clamp(26px,4vw,43px);line-height:1.1;letter-spacing:-.045em;margin:0 0 12px}
+p{margin:0}
+header p{max-width:76ch}
+article{display:grid;grid-template-columns:1.75fr 1fr;border-radius:20px;overflow:hidden;margin:0 1%}
+section{background-color:#ecf5fa;background-image:radial-gradient(#b4ccda88 .85px,transparent 1px);background-size:18px 18px;color:#16384d;display:flex;flex-direction:column;justify-content:center;min-width:0}
+canvas{width:100%;display:block;cursor:grab;touch-action:pan-y;aspect-ratio:660/492}
+canvas:active{cursor:grabbing}
+nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 4px 20px}
+button{cursor:pointer;border:1px solid #c6dbe6;border-radius:30px;background:white;color:inherit;font:600 14px system-ui;padding:10px 16px}
+button:disabled{opacity:.65;cursor:default}
+button:hover{background:#d9ebf5}
+#play{background:#153a51;color:white;min-width:96px;border-color:transparent}
+aside{background:#102b40;color:#f7fbff;padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:19px;min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+small{font-size:12px;color:#b8d3e3}
+strong{font-variant-numeric:tabular-nums}
+#state{font:bold 12px ui-monospace,monospace;letter-spacing:.09em;color:#ffbe74}
+h2{font-size:25px;letter-spacing:-.035em;margin:6px 0}
+aside p{font-size:15px;color:#d2e3ed;min-height:4.5em}
+input{width:100%;accent-color:#51cffd;margin:12px 0 0;cursor:pointer}
+svg{width:100%;display:block;overflow:visible;margin:6px 0}
+#out,#rate{color:#63d8ff}
+footer{padding:18px 2%;font-size:14px}
+a{color:inherit}
+@media(max-width:930px){article{grid-template-columns:1fr}section{align-items:center}canvas{max-width:660px}aside{display:grid;grid-template-columns:1fr 1fr;gap:24px}.plot{grid-row:1/3;grid-column:2;align-self:center}aside p{min-height:0}}
+@media(max-width:610px){main{margin:20px auto}aside{display:flex;gap:16px;padding:20px}button{font-size:12px;padding:10px}#play{min-width:76px}nav{gap:5px;padding-bottom:14px}aside p{min-height:4.5em}}
+</style>
+<main>
+<header>
+<h1>Why does a sump pump run in bursts?</h1>
+<p>In this example, water enters the pit steadily. The float turns the pump on only when the water gets high enough. Usually, the pump moves water out faster than it comes in. When the float drops to the lower mark, the pump shuts off.</p>
+</header>
+<article>
+<section>
+<canvas width="1320" height="984" tabindex="0" aria-label="Sump pit cutaway. Drag horizontally or use left and right arrows to rotate. The orange float travels with the water between the start and stop marks."></canvas>
+<nav><button id="play">Ⅱ　Pause</button><button id="jump">Next switch →</button><button id="reset">↺ Reset</button></nav>
+</section>
+<aside>
+<div>
+<div class="row"><span id="state"></span><small>5× speed</small></div>
+<h2 id="phase"></h2>
+<p id="reason"></p>
+</div>
+<div class="plot">
+<div class="row"><strong>Water level</strong><small>Last 60 seconds</small></div>
+<svg viewBox="0 0 300 100" aria-label="Water rises while the pump is off and falls while it runs">
+<path d="M38 14H296 M38 86H296" stroke="#7392a7" stroke-dasharray="4 4"/>
+<g fill="#cedee9" font-size="12"><text y="18">High</text><text y="90">Low</text></g>
+<path id="level" fill="none" stroke="#ffb560" stroke-width="2.8"/>
+<circle id="point" r="4" cx="296" fill="#ffb560"/>
+</svg>
+<div class="row"><strong>Outlet flow</strong><strong id="out"></strong></div>
+<svg viewBox="0 0 300 64" aria-label="Outlet flow switches between zero and forty gallons per minute">
+<path d="M38 10H296 M38 54H296" stroke="#7392a7" stroke-dasharray="4 4"/>
+<g fill="#cedee9" font-size="12"><text y="14">40</text><text y="58">0</text></g>
+<path id="area" fill="#44cfff38"/><path id="flow" fill="none" stroke="#55d5ff" stroke-width="2.5"/>
+</svg>
+</div>
+<div>
+<div class="row"><label for="inlet"><strong>Water coming in</strong></label><strong id="rate"></strong></div>
+<input id="inlet" type="range" min="5" max="40" step="5" value="10">
+<div class="row"><small>5 gal/min</small><small>40 gal/min · pump capacity</small></div>
+</div>
+</aside>
+</article>
+<footer>Drag the cutaway to rotate it. The check valve keeps water in the discharge pipe from draining back into the pit. Try setting the inflow to 40 gal/min. This example holds 5 gallons between the two marks. Actual pump rates and pit sizes vary. <a href="index.html" download="sump-pump.html">Download the interactive model</a></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const capacity=40, volume=5, speed=5;
+let incoming, amount, pumping, paused, time, historyPoints, yaw;
+function record(){
+  // Keep the corners of the two graphs and just one moving endpoint.
+  const n=historyPoints.length;
+  if(n>1 && historyPoints[n-1].pumping===historyPoints[n-2].pumping &&
+     historyPoints[n-1].pumping===pumping && historyPoints[n-1].incoming===incoming){
+    historyPoints.pop();
+  }
+  historyPoints.push({time,amount,pumping,incoming});
+  while(historyPoints.length>2 && historyPoints[1].time<time-60) historyPoints.shift();
+}
+function untilSwitch(){
+  return pumping ? amount*60/(capacity-incoming) : (volume-amount)*60/incoming;
+}
+function advance(seconds){
+  while(seconds>0){
+    const remaining=untilSwitch();
+    const step=Math.min(remaining,seconds);
+    time+=step;
+    seconds-=step;
+    amount+=step*(incoming-(pumping?capacity:0))/60;
+    if(step===remaining){
+      amount=pumping?0:volume;
+      record();
+      pumping=!pumping;
+    }
+    record();
+  }
+}
+function reset(){
+  incoming=10; amount=0; time=-100; yaw=-.09; pumping=false; historyPoints=[];
+  paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  byId('inlet').value=incoming;
+  record(); advance(100);
+}
+function charts(){
+  const x=t=>38+258*(t-time+60)/60;
+  const y=a=>86-72*a/volume;
+  const first=historyPoints[0], second=historyPoints[1];
+  const fraction=(time-60-first.time)/(second.time-first.time || 1);
+  let level='M38 '+y(first.amount+(second.amount-first.amount)*fraction);
+  let flow='M38 54V'+(first.pumping?10:54);
+  for(let i=1;i<historyPoints.length;i++){
+    const pt=historyPoints[i];
+    if(i===historyPoints.length-1 || pt.pumping!==historyPoints[i-1].pumping || pt.incoming!==historyPoints[i+1]?.incoming){
+      level+='L'+x(pt.time)+' '+y(pt.amount);
+      flow+='H'+x(pt.time)+'V'+(pt.pumping?10:54);
+    }
+  }
+  byId('level').setAttribute('d',level);
+  byId('area').setAttribute('d',flow+'V54Z');
+  byId('flow').setAttribute('d',flow);
+  byId('point').setAttribute('cy',y(amount));
+  const steady=incoming===capacity;
+  byId('state').textContent=pumping?'● PUMP ON':'○ PUMP OFF';
+  byId('phase').textContent=!pumping?'The pit fills':steady?'Continuous flow':'Water rushes out';
+  const fillTime=+(60*volume/incoming).toFixed(1);
+  const drainTime=+(60*volume/(capacity-incoming)).toFixed(1);
+  byId('reason').textContent=!pumping?
+    'The orange float rises with the water. At this rate it takes '+fillTime+' seconds to go from low to high.':
+    steady?'The pump moves out exactly as much as comes in. The float stays above the stop mark, so the pump keeps running.':
+    'With '+capacity+' gal/min out and '+incoming+' in, the pit loses '+(capacity-incoming)+' gal/min. A full burst lasts '+drainTime+' seconds.';
+  byId('out').textContent=(pumping?capacity:0)+' gal/min';
+  byId('rate').textContent=incoming+' gal/min';
+  byId('jump').disabled=steady&&pumping;
+  byId('jump').textContent=steady&&pumping?'No next switch':'Next switch →';
+  byId('play').textContent=paused?'▶　Play':'Ⅱ　Pause';
+}
+// Orthographic camera. World Y points up, positive Z faces the viewer.
+const tau=2*Math.PI, tilt=.24, vertical=Math.sqrt(1-tilt*tilt);
+function project(x,y,z=0){
+  return [294+x*Math.cos(yaw)-z*Math.sin(yaw),
+    420-y*vertical+tilt*(x*Math.sin(yaw)+z*Math.cos(yaw))];
+}
+function path(points,fill,stroke,width=1){
+  ctx.beginPath();
+  for(const [x,y] of points) ctx.lineTo(x,y);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function oval([x,y],rx,ry,color){
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,tau);
+  ctx.fillStyle=color;ctx.fill();
+}
+function gradient(x,y,w,h,colors){
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+  return g;
+}
+function arc(x,y,z,r,front=true){
+  const [u,v]=project(x,y,z);
+  return Array.from({length:65},(item,i)=>{
+    const a=Math.PI*i/64;
+    return [u+r*Math.cos(a),v+(front?1:-1)*r*tilt*Math.sin(a)];
+  });
+}
+function shell(x,y,z,r,h,colors,front=true){
+  const u=project(x,y,z)[0];
+  path([...arc(x,y+h,z,r,front),...arc(x,y,z,r,front).reverse()],
+    gradient(u-r,0,2*r,0,colors));
+}
+const steel=['#435f71','#d8e6ee','#a8c0ce','#5d7889','#304a60'];
+const iron=['#102536','#416179','#29475c','#162f43','#0b1e31'];
+const orange=['#ba440c','#ff9436','#ffad49','#f47418','#bf4205'];
+function cylinder(x,y,z,r,h,colors,cap){
+  shell(x,y,z,r,h,colors);
+  oval(project(x,y+h,z),r,r*tilt,cap);
+}
+function pipe(points,r,active){
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(const [scale,color] of [[1,'#47687d'],[.9,'#9cb7c7'],[.72,'#f8fdff'],[.54,active?'#0782d6':'#7698aa']]){
+    path(points,null,color,2*r*scale);
+  }
+  if(active){
+    ctx.setLineDash([11,24]);ctx.lineDashOffset=-time*19;
+    path(points,null,'#89f6ff',4);ctx.setLineDash([]);
+  }
+}
+function stream(x,y,z,length,drop,r){
+  const pts=[];
+  for(let i=0;i<=40;i++){
+    const f=i/40;
+    pts.push(project(x+length*f,y-drop*f*f,z));
+  }
+  path(pts,null,'#068add',r*2);path(pts,null,'#42cdfd',r*1.45);
+  for(let i=0;i<13;i++){
+    const f=(i/13+time*.55)%1;
+    oval(project(x+length*f,y-drop*f*f,z+3*Math.sin(i*3)),r*.38,r*.32,'#e2fcff');
+  }
+  for(let i=0;i<18;i++){
+    const f=(time*.65+i/18)%1;
+    oval(project(x+length+(i%2?1:-1)*(8+i)*f,y-drop+55*f*(1-f),z+Math.sin(i)*20*f),2.4,3.3,'#069ddd');
+  }
+}
+function label(text,anchor,x,y,right=false,color='#15394f'){
+  const bend=x+(right?-18:18);
+  path([anchor,[bend,y],[x,y]],null,'#476779',1.4);
+  oval(anchor,3.5,3.5,color);
+  ctx.fillStyle=color;ctx.textAlign=right?'left':'right';
+  ctx.font='bold '+(canvas.clientWidth<490?21:17)+'px system-ui';
+  ctx.fillText(text,x+(right?6:-6),y+6);
+}
+function scene(){
+  ctx.setTransform(2,0,0,2,0,0);
+  ctx.clearRect(0,0,660,492);
+  const low=78, high=205, water=low+(high-low)*amount/volume;
+  const radius=154, height=282;
+  for(let i=0;i<16;i++)oval([295,432],200-i*3,52-i,'#19436306');
+  // Rear half of the liner and its floor.
+  cylinder(0,-9,0,162,10,iron,'#42627a');
+  shell(0,0,0,radius,height,['#496575','#7394a8','#90afbf','#608296','#39596d'],false);
+  for(const h of [14,67,120,173,226,279]){
+    path(arc(0,h,0,radius,false),null,'#334f6166',5);
+    path(arc(0,h+3,0,radius,false),null,'#bdd7e36e',2);
+  }
+  path(arc(0,height,0,radius,false),null,'#284456',13);
+  path(arc(0,height+4,0,radius,false),null,'#9cb8c9',6);
+  oval(project(0,water),radius,radius*tilt,'#49d7ffe0');
+  for(let i=0;i<3;i++){
+    const t=(time*.26+i/3)%1;
+    const [u,v]=project(-57,water,-8);
+    ctx.beginPath();ctx.ellipse(u,v,t*50,t*12,0,0,tau);
+    ctx.strokeStyle='rgba(235,255,255,'+(1-t)+')';ctx.lineWidth=2;ctx.stroke();
+  }
+  // Drain tile and discharge line.
+  pipe([project(-247,253,-8),project(-123,253,-8)],15,true);
+  stream(-123,253,-8,66,253-water,2+incoming*.11);
+  const line=[project(57,36,-14),project(57,348,-14)];
+  for(let i=1;i<=24;i++){
+    const angle=i*Math.PI/48;
+    line.push(project(83-26*Math.cos(angle),348+26*Math.sin(angle),-14));
+  }
+  line.push(project(238,374,-14));
+  pipe(line,14,pumping);
+  cylinder(57,297,-14,19,32,iron,'#577387');
+  for(const h of [297,324])cylinder(57,h,-14,21,6,steel,'#d6e2e8');
+  if(pumping){
+    const landing=project(313,239,-14);
+    oval(landing,37,9,'#6ccafa85');
+    oval(landing,24,5,'#239fe5');
+    stream(238,374,-14,75,135,9);
+  }
+  // Submersible motor, intake grille and float guide.
+  cylinder(8,5,0,62,22,iron,'#486276');
+  for(let i=-6;i<=6;i++){
+    const a=i*.214;
+    path([project(62*Math.sin(a-yaw)+8,9,62*Math.cos(a-yaw)),project(62*Math.sin(a-yaw)+8,21,62*Math.cos(a-yaw))],null,'#031727',5);
+  }
+  cylinder(8,26,0,66,14,steel,'#b6ccd5');
+  cylinder(0,39,0,43,89,iron,'#658499');
+  cylinder(0,53,0,44,46,steel,'#b0c3d1');
+  cylinder(0,119,0,46,10,iron,'#506d80');
+  pipe([project(-23,128),project(-23,149),project(20,149),project(20,128)],5,false);
+  path([project(-75,42,32),project(-75,239,32)],null,'#203547',6);
+  path([project(-75,42,32),project(-37,42,10)],null,'#203547',8);
+  for(const h of [low-21,high+16])cylinder(-75,h,32,10,6,iron,'#90abb9');
+  cylinder(-75,water-15,32,23,30,orange,'#ffc273');
+  cylinder(-75,water+15,32,6,5,iron,'#8ea2b2');
+  shell(0,0,0,radius,water,['#0379b590','#05aded52','#18b5eb32','#0370ae77']);
+  path(arc(0,water,0,radius),null,'#e4fcff',4);
+  path(arc(0,water-2,0,radius),null,'#009add',2);
+  for(const s of [-1,1]){
+    const x=294+s*radius;
+    path([[x,420],[x,420-height*vertical]],null,'#375b72',9);
+    path([[x,420],[x,420-height*vertical]],null,'#9fbccc',4);
+  }
+  for(const h of [low,high]){
+    const edge=420-h*vertical;
+    ctx.setLineDash([6,5]);
+    path(arc(0,h,0,radius).slice(0,24),null,'#153b51',2);
+    ctx.setLineDash([]);
+    label(h===high?'Start · high':'Stop · low',[448,edge],487,edge,true);
+  }
+  label('Float',project(-88,water,44),97,420-water*vertical+14,false,'#a13f07');
+  label('Pump',project(0,71,21),97,417);
+  label('Inflow',project(-205,264,-8),104,106);
+  label('Check valve',project(40,315,-14),211,59);
+  label('Outlet',project(211,386,-14),531,22,true);
+}
+function draw(){charts();scene()}
+byId('inlet').oninput=e=>{incoming=Number(e.target.value);draw()};
+byId('play').onclick=()=>{paused=!paused;draw()};
+byId('jump').onclick=()=>{if(isFinite(untilSwitch()))advance(untilSwitch());draw()};
+byId('reset').onclick=()=>{reset();draw()};
+function rotate(delta){yaw=Math.max(-.5,Math.min(.42,yaw+delta));scene()}
+let lastX;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);lastX=e.clientX};
+canvas.onpointermove=e=>{
+  if(canvas.hasPointerCapture(e.pointerId)){rotate((lastX-e.clientX)/canvas.clientWidth*2);lastX=e.clientX}
+};
+canvas.onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();rotate(e.key==='ArrowLeft'?-.08:.08)}
+};
+reset();draw();
+let last=performance.now();
+function animate(now){
+  const delta=Math.min(.1,(now-last)/1000);
+  last=now;
+  if(!paused && delta>0){advance(delta*speed);draw()}
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+</html>
