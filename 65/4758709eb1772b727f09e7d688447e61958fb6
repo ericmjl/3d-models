@@ -1,0 +1,24 @@
+sump-pump/index.html
+  s_9ce3cca8709086::t_2cbb42ade010c0 1-19,21-40,42-65,67-75,77-83,91-111,113-114,116-125,127-131,133-141,143-149
+  s_9ce3cca8709086::t_9a597ef3efc434 20,41,66,76,84-90,112,115,126,132,242,248,258-263,299
+  s_9ce3cca8709086::t_941bffe156fe4f 142
+  s_9ce3cca8709086::t_30b9890b0ea41b 150-241,243-247,249-257,264-298,300-325
+index.html
+  s_9ce3cca8709086::t_30b9890b0ea41b 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "654758709eb1772b727f09e7d688447e61958fb6",
+  "prompts": {},
+  "sessions": {
+    "s_9ce3cca8709086": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c7fe-353c-7b93-a65e-defaf5db7728",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
