@@ -62,13 +62,27 @@ def frame(units):
     return outer - inner - notch - keys(True) + keys().translate((0,0,pitch))
 
 
+def pull_guard(height):
+    # Extend both rounded profiles through the lip, then trim off the front.
+    # Only the two rear corners remain curved. The guard joins the lip at both ends.
+    front = -tray_depth/2
+    w, d, thickness, radius = 42, 28, 2, 6
+    y = front + (d-radius)/2
+    outer = block(w,d+radius,height,y=y,z=3,r=radius)
+    inner = block(w-2*thickness,d+radius-2*thickness,height,
+                  y=y,z=3,r=radius-thickness)
+    return (outer - inner) ^ block(w,d,height,y=front+d/2,z=3)
+
+
 def tray():
     body = block(tray_width,tray_depth,16,r=2)
     # The front retains a 2 mm thick lip, 6 mm above the 3 mm floor.
     lip_height = 6
     body -= block(tray_width-4,tray_depth-4,15,z=3)
     body -= block(tray_width-4,6,14-lip_height,y=-tray_depth/2,z=3+lip_height)
-    return body - block(32,16,5,0,-108,-1,7.5)
+    body += pull_guard(lip_height)
+    opening = block(32,16,18,0,14-tray_depth/2,-1,7.5)
+    return body - opening
 
 
 def save(name, solid):
