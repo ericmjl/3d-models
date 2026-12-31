@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five sandbox borders · 3D Models</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf8f0;color:#1c3634;font:17px/1.5 system-ui,sans-serif}
+main{width:min(1100px,91%);margin:32px auto 72px}
+a{color:#00675a;text-underline-offset:4px}
+header,section{display:grid;grid-template-columns:1.3fr 1fr;gap:5%;align-items:center;padding:32px 0}
+h1,h2,p{margin:0 0 16px}
+h1,h2{font:normal clamp(36px,5.5vw,76px)/1.02 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:clamp(32px,4vw,50px)}
+small,dt{font:bold 12px/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase}
+nav{display:flex;flex-wrap:wrap;gap:8px;border-block:1px solid #c3cabe;padding:18px 0}
+button,.download{font:inherit;background:none;border:1px solid #b1bcb5;color:inherit;border-radius:24px;cursor:pointer;padding:8px 15px}
+button:hover{border-color:currentColor}
+[aria-pressed=true],.download{background:#15594f;color:white;border-color:#15594f}
+.download{display:inline-block;text-decoration:none}
+figure{margin:0}
+figure img{width:100%;display:block;border-radius:18px;aspect-ratio:16/11}
+figcaption{display:flex;justify-content:center;gap:8px;margin-top:12px}
+dl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:6px 16px}
+dd{margin:0;font-variant-numeric:tabular-nums}
+aside{border-top:1px solid #c3cabe;padding-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:5%}
+aside img{width:29%;float:right;margin-left:14px}
+h3{margin:0 0 12px}
+footer{margin-top:30px;font-size:15px}
+@media(max-width:760px){header,section,aside{display:block}figure{margin-bottom:26px}button{font-size:14px;padding:7px 10px}header{padding-bottom:12px}aside div{margin-top:24px}}
+</style>
+</head>
+<body><main>
+<a href="../">← 3D Models</a>
+<header>
+<div><small>Tabletop prototypes &nbsp; / &nbsp; 01–05</small><h1>Sandbox borders</h1></div>
+<p>One flat wall fits five layouts. Try the compact square first, then swap just the four corners to test how much steadier it feels with sand on the feet or in the cups.</p>
+</header>
+<nav aria-label="Choose a design"></nav>
+<section>
+<figure>
+<img id="model" alt="">
+<figcaption><button aria-pressed="true">Assembled</button><button aria-pressed="false">Packed</button></figcaption>
+</figure>
+<div aria-live="polite" id="details"></div>
+</section>
+<aside>
+<div><img src="joint.svg" alt="Section through a teal post and amber wall. A flexible tooth reaches into the upper recess.">
+<h3>Try one joint first</h3>
+<p>Print one post upright and one wall flat in PETG. Start with a 0.4 mm nozzle, 0.2 mm layers, four perimeters and no supports. The 4 mm wall has 0.25 mm clearance on each face.</p>
+<p>Stand the post with its recess near the top. Match the groove to the vertical rib that prevents sideways pullout. Slide the wall down with the slit facing up. The tooth should flex inward by about 0.9 mm, then click into the recess when the bottoms line up. Hold the post and pull the wall straight up to release.</p>
+<a href="trial.zip" download>Download one test joint (STL ZIP)</a></div>
+<div>
+<h3>Build, test, pack</h3>
+<p>Space posts 116 mm apart from centre to centre. Face the wall grooves outward and lower both ends evenly. In option 05, put the fork post at the front and the reverse post at the back, with their centre slots facing each other. Insert the divider last with its grooves facing right. The filenames give print quantities. Each set includes one sleeve that slides over the stacked walls. Store the loose posts alongside.</p>
+<p>Try ten assembly cycles. Check for cracks, weak clicks, sideways pullout and jams. On a flat tray, compare the same sideways push at the middle of each wall with and without sand. Watch for sliding, twisting and lifted corners.</p>
+<p>These are untested adult fit models with small parts. Keep them away from children. The open bottom and seams can leak fine sand. Use a flat surface with a lip to catch spills.</p>
+</div>
+</aside>
+<footer>Dimensions in mm round up to whole numbers. Packed sizes include the loose posts as shown. Estimates assume solid PETG at 1.27 g/cm³ including the sleeve. Check your slicer for actual usage.</footer>
+</main>
+<script src="kits.js"></script>
+<script>
+const designs = [
+ ['Compact','Compact square','The smallest bundle. Short corners leave the middle open. Try a gentle diagonal push to see whether the square skews.'],
+ ['Feet','Buried feet','Point each triangular foot inward and cover it with sand. The sand should help hold the corners down without widening the border. The feet take extra room in storage.'],
+ ['Cups','Ballast cups','Fill the outside cups with sand to add weight where the walls meet. They leave the inside clear but stick out by 24 mm beyond the compact corners. Empty them before packing.'],
+ ['Hexagon','Six-sided ring','Six 120° corners surround a wider play area with no centre post. Check whether play in the six joints lets the ring change shape.'],
+ ['Two bays','Divided rectangle','Face the two T-shaped posts toward each other. The middle wall ties the long sides together and separates two materials. This layout takes the most panels.']
+]
+const nav=document.querySelector('nav')
+const modes=document.querySelectorAll('figcaption button')
+let active=Math.max(0,kits.findIndex(k=>k.name===location.hash.slice(1)))
+let packed=false
+function show(){
+ const kit=kits[active], [,title,note]=designs[active]
+ Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===active))
+ modes.forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(packed)))
+ const img=document.querySelector('#model')
+ img.src=kit.name+(packed?'-packed':'')+'.webp'
+ img.alt=title+(packed?' with sleeved walls and loose posts':' assembled')
+ document.querySelector('#details').innerHTML=`
+ <small>0${active+1} / 05</small><h2>${title}</h2><p>${note}</p>
+ <dl><dt>Assembled</dt><dd>${kit.assembled} mm</dd>
+ <dt>Packed</dt><dd>${kit.packed} mm</dd>
+ <dt>Print</dt><dd>${kit.walls} walls · ${kit.posts} posts · 1 sleeve</dd>
+ <dt>Solid PETG</dt><dd>≈ ${kit.grams} g</dd></dl>
+ <a class="download" download href="${kit.name}.zip">Download set ↓</a>`
+}
+designs.forEach(([label],i)=>{
+ const b=document.createElement('button')
+ b.textContent='0'+(i+1)+'  '+label
+ b.onclick=()=>{active=i;location.hash=kits[i].name;show()}
+ nav.append(b)
+})
+window.onhashchange=()=>{active=Math.max(0,kits.findIndex(k=>k.name===location.hash.slice(1)));show()}
+modes.forEach((b,i)=>b.onclick=()=>{packed=!!i;show()})
+show()
+</script>
+</body></html>
