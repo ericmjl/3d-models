@@ -128,10 +128,14 @@ def render(path, az, el):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "METAL"
-    for device in prefs.get_devices_for_type("METAL"):
-        device.use = device.type == "METAL"
-    scene.cycles.device = "GPU"
+    scene.cycles.device = "CPU"
+    if sys.platform == "darwin" and "--cpu" not in sys.argv:
+        devices = prefs.get_devices_for_type("METAL")
+        if any(device.type == "METAL" for device in devices):
+            prefs.compute_device_type = "METAL"
+            for device in devices:
+                device.use = device.type == "METAL"
+            scene.cycles.device = "GPU"
     scene.cycles.samples = 6
     scene.cycles.use_denoising = True
     scene.render.resolution_x = 960
