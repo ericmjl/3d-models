@@ -1,0 +1,19 @@
+sandbox/build.py
+  s_1d63c0f816e1a1::t_22460118cef97b 131-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2bae900be7f073d8260e59b4a4e4130287b0d3fc",
+  "prompts": {},
+  "sessions": {
+    "s_1d63c0f816e1a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c990-bc73-7a62-87f5-219d4494c1a5",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Eric Ma <ericmajinglong@gmail.com>"
+    }
+  }
+}
