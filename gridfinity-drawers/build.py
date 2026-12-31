@@ -64,7 +64,10 @@ def frame(units):
 
 def tray():
     body = block(tray_width,tray_depth,16,r=2)
-    body -= block(tray_width-4,tray_depth+2,15,0,-3,3)
+    # The front retains a 2 mm thick lip, 6 mm above the 3 mm floor.
+    lip_height = 6
+    body -= block(tray_width-4,tray_depth-4,15,z=3)
+    body -= block(tray_width-4,6,14-lip_height,y=-tray_depth/2,z=3+lip_height)
     return body - block(32,16,5,0,-108,-1,7.5)
 
 

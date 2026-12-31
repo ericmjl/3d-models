@@ -77,11 +77,11 @@ a{color:inherit}
 <p id="fit"></p><p>Widths and lengths are illustrative. The two tape heights are estimates from cropped photos. Check the driver length and pouch footprint before printing.</p>
 </aside>
 <aside>
-<div class="row"><strong>First prototype</strong><a href="drawers.zip" download>Download STLs and source</a></div>
-<p><a href="solid-drawers.3mf" download>Download the Bambu Studio project</a> · Six plates for the original five-tray layout. Each part is turned 90° and shifted 9 mm toward the back of the X1 Carbon bed to clear the startup lines. Keep the saved placement. <a href="../bambu-print/">Check print clearance</a> before printing. Print the tray five times, the 7U frame twice and every other plate once. The plate names list quantities. Planner changes do not alter this file.</p>
+<div class="row"><strong>Tray with a 6 mm front lip</strong><a href="drawers.zip" download>Download STLs and source</a></div>
+<p><a href="solid-drawers.3mf" download>Download the Bambu Studio project</a> · Only plate 2 changed. The new trays fit the existing frames. Each part is turned 90° and shifted 9 mm toward the back of the X1 Carbon bed to clear the startup lines. Keep the saved placement. <a href="../bambu-print/">Check print clearance</a> before printing. Print the tray five times, the 7U frame twice and every other plate once. The plate names list quantities. Planner changes do not alter this file.</p>
 <p id="total"></p><details><summary style="cursor:pointer">Parts, print settings and assembly</summary>
 <p>The bottom frame has 29 Gridfinity feet. One front cell stays clear for your fingers. Each tray slides on a fixed shelf between side walls with 0.5 mm clearance per side. Reach through the cutout below the front edge to pull. The top is open. Closed dimensions exclude contents and the baseplate. Side and Base views hide the surrounding shelf. The small tabs align the next frame.</p>
-<p>Loose contents can slide off the front. Support extended trays by hand. The model shows positions only. It does not test tipping, strength or friction.</p>
+<p>The 2 mm thick front lip rises 6 mm above the floor to help keep tools in place. Round items can still roll over it. Support extended trays by hand. The model shows positions only. It does not test tipping, strength or friction.</p>
 <p><a href="index.html" id="offline" download="drawer-planner.html">Save the offline planner</a> · <button id="save">Export layout (.obj)</button></p>
 <p>The OBJ is a simplified layout with separate pieces. Use the STL files below for printing. Print flat as supplied, one per plate. Estimates use Bambu Studio, X1 Carbon, PLA Basic, 0.4 mm nozzle and 0.20 mm Standard.</p>
 <p><a href="drawers.zip" download>Download all six STL designs and generator</a> · <a href="build.py" download>Parametric source</a></p>
@@ -254,6 +254,7 @@ function model(){
   box(teal,0,y-119,z,194.5,6,3,1)
   for(let s of [-1,1])box(teal,s*56.625,y-108,z,81.25,16,3,1)
   for(let s of [-1,1])box(edge,s*96.25,y,z+3,2,244,13,.9)
+  box(edge,0,y-121,z+3,190.5,2,6,.9)
   box(edge,0,y+121,z+3,190.5,2,13,.9)
   if(!load.checked)continue
   let contents=tiers[i].contents
@@ -340,7 +341,7 @@ function draw(){
  ctx.putImageData(im,0,0)
 }
 function estimates(){
- const files={base:[227.17,17249,20],tray:[132.49,8776,16],5:[199.43,13472,37],7:[229.65,15437,51],9:[259.86,17397,65],11:[290.07,19367,79]}
+ const files={base:[227.17,17249,20],tray:[135.25,8924,16],5:[199.43,13472,37],7:[229.65,15437,51],9:[259.86,17397,65],11:[290.07,19367,79]}
  const qty=new Map([['base',1],['tray',tiers.length]])
  for(let t of tiers)qty.set(t.u,(qty.get(t.u)||0)+1)
  let grams=0,seconds=0,missing=false
@@ -386,7 +387,7 @@ function refresh(){
  el('headroom').textContent=rise.value===''||!rise.validity.valid?'Enter a lift from 0 to 30 mm in tenths of a millimeter.':used.toFixed(1)+' mm tall including the lift'+(extra?' and contents':'')+'. '+Math.abs(free).toFixed(1)+(free<0?' mm too tall.':' mm left above the assembled stack.')
  el('headroom').style.fontWeight=free<5?'bold':'normal'
 
- el('inside').textContent='Usable floor 190.5 × 242 mm. Tray '+(active+1)+' adds '+visible[active].u*7+' mm to the stack.'
+ el('inside').textContent='Usable floor 190.5 × 240 mm. Tray '+(active+1)+' adds '+visible[active].u*7+' mm to the stack.'
  el('travel').textContent=extension+' mm'
  el('warning').textContent='Depth '+(251.5+Math.max(0,extension-.75))+' mm.'+(extension>0?' Support the tray by hand. It can slide completely out.':'')+(exploded?' Shown with 35 mm gaps.':'')
  place.disabled=!load.checked
